@@ -1,179 +1,477 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CapibaQuant — Diário Quantitativo &amp; Painel Out-of-Sample</title>
-  <meta name="description" content="Leitura estatística diária de criptoativos com validação fora da amostra (Out-of-Sample) e custo operacional explícito.">
-  <link rel="stylesheet" href="/styles.css">
-</head>
-<body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <a class="brand" href="#inicio">CapibaQuant</a>
-      <nav class="nav" aria-label="Navegação principal">
-        <a href="#diario">Diário</a>
-        <a href="#painel-oos">Painel OOS</a>
-        <a href="#metodologia">Metodologia</a>
-        <a href="#legal">CVM &amp; LGPD</a>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <!-- SEÇÃO 1: LANDING & DIÁRIO QUANTITATIVO -->
-    <section id="inicio" class="hero">
-      <div class="container">
-        <p class="eyebrow">Observatório Quantitativo · Timeframe 1D UTC</p>
-        <h1>Estatística fora da amostra em criptoativos, sem ruído e sem recomendações.</h1>
-        <p class="lead">
-          Acompanhe o comportamento diário de modelos sistemáticos em Bitcoin e principais ativos digitais,
-          com corte rigoroso entre amostra histórica (70%) e validação cega (30%) descontando 0,125% por operação.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
-            Entrar na Lista de Espera / Pré-Reserva
-          </a>
-          <a class="btn btn-secondary" href="#painel-oos">Ver Painel OOS</a>
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>CapibaQuant: Diário Quantitativo e Painel Out-of-Sample</title>
+      <meta name="description" content="Leitura estatística diária 1D UTC de criptoativos com validação fora da amostra (70%/30%), custo operacional explícito de 0,125% por lado e hash SHA-256 auditável.">
+      <link rel="stylesheet" href="/styles.css">
+    </head>
+    <body>
+      <header class="topbar">
+        <div class="container topbar-inner">
+          <a class="brand" href="#inicio">CapibaQuant</a>
+          <nav class="nav" aria-label="Navegação principal">
+            <a href="#diario">Diário</a>
+            <a href="#painel-oos">Painel OOS</a>
+            <a href="#historico">Histórico</a>
+            <a href="#quem-analisa">Quem analisa</a>
+            <a href="#planos">Planos</a>
+            <a href="#faq">FAQ</a>
+          </nav>
         </div>
-
-        <div id="diario" class="card diary-card">
-          <div class="card-header">
-            <div>
-              <h2>Diário Quantitativo — Última Leitura</h2>
-              <p class="card-subtitle">Fechamento diário 1D UTC · Dados públicos agregados</p>
+      </header>
+    
+      <main>
+        <!-- SEÇÃO 1: PROPOSTA DE VALOR & DIÁRIO QUANTITATIVO -->
+        <section id="inicio" class="hero">
+          <div class="container">
+            <p class="eyebrow">Observatório Quantitativo · Timeframe 1D UTC</p>
+            <h1>Leia o regime diário do mercado cripto com estatística fora da amostra e zero chute.</h1>
+            <p class="lead">
+              Modelos sistemáticos avaliados com corte rigoroso entre amostra histórica (70%) e validação cega (30%),
+              execução na abertura seguinte (<code>Open[t+1]</code>) e desconto explícito de 0,125% por lado.
+            </p>
+    
+            <ul class="hero-pillars" aria-label="Diferenciais verificáveis">
+              <li>Leitura diária 1D UTC</li>
+              <li>Sem recomendação de compra ou venda, puramente estatística</li>
+              <li>Hash SHA-256 auditável</li>
+            </ul>
+    
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+                Entrar na lista de espera
+              </a>
+              <a class="btn btn-secondary" href="#planos">Conhecer os planos</a>
+              <a class="btn btn-ghost" href="#painel-oos">Ver Painel OOS</a>
             </div>
-            <span id="status-badge" class="badge badge-neutral"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Carregando feed...</span></span>
-          </div>
-
-          <div id="stale-warning" class="alert hidden" role="status"></div>
-
-          <div class="kpi-grid">
-            <div class="kpi kpi-date">
-              <span class="kpi-label">Data de Referência (UTC)</span>
-              <strong id="kpi-date" class="kpi-value mono">—</strong>
-              <span id="kpi-date-note" class="kpi-note">Aguardando fechamento UTC</span>
-            </div>
-            <div class="kpi kpi-primary">
-              <span class="kpi-label">Índice de Exposição Tática</span>
-              <strong id="kpi-exposure" class="kpi-value">—</strong>
-              <span id="kpi-exposure-note" class="kpi-note">Leitura agregada de regime</span>
-            </div>
-            <div class="kpi kpi-primary">
-              <span class="kpi-label">Termômetro de Esticamento</span>
-              <strong id="kpi-stretch" class="kpi-value">—</strong>
-              <div class="stretch-meter" aria-hidden="true">
-                <div id="stretch-bar" class="stretch-bar" style="width: 0%;"></div>
+    
+            <div id="diario" class="card diary-card">
+              <div class="card-header">
+                <div>
+                  <h2>Diário Quantitativo: Amostra Pública Diária</h2>
+                  <p class="card-subtitle">Fechamento diário 1D UTC · Regra de frescor máximo de 24 horas</p>
+                </div>
+                <span id="status-badge" class="badge badge-neutral">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  <span id="status-text">Carregando feed...</span>
+                </span>
               </div>
-              <span id="kpi-stretch-note" class="kpi-note">Escala 0 (descontado) a 100 (esticado)</span>
+    
+              <div id="stale-warning" class="alert hidden" role="status"></div>
+    
+              <div class="kpi-grid">
+                <div class="kpi kpi-date">
+                  <span class="kpi-label">Data de Referência (UTC)</span>
+                  <strong id="kpi-date" class="kpi-value mono">…</strong>
+                  <span id="kpi-date-note" class="kpi-note">Aguardando fechamento UTC</span>
+                </div>
+                <div class="kpi kpi-primary">
+                  <span class="kpi-label">Índice de Exposição Tática</span>
+                  <strong id="kpi-exposure" class="kpi-value">…</strong>
+                  <span id="kpi-exposure-note" class="kpi-note">Leitura agregada de regime</span>
+                </div>
+                <div class="kpi kpi-primary">
+                  <span class="kpi-label">Termômetro de Esticamento</span>
+                  <strong id="kpi-stretch" class="kpi-value">…</strong>
+                  <div class="stretch-meter" aria-hidden="true">
+                    <div id="stretch-bar" class="stretch-bar" style="width: 0%;"></div>
+                  </div>
+                  <span id="kpi-stretch-note" class="kpi-note">Escala 0 (descontado) a 100 (esticado)</span>
+                </div>
+              </div>
+    
+              <p id="daily-summary" class="summary-text">Aguardando leitura do feed público...</p>
+              <div id="feed-meta" class="meta-bar">
+                <span class="meta-label">Integridade SHA-256:</span>
+                <code id="feed-sha" class="meta-hash">…</code>
+              </div>
             </div>
           </div>
-
-          <p id="daily-summary" class="summary-text">Aguardando leitura do feed público...</p>
-          <div id="feed-meta" class="meta-bar">
-            <span class="meta-label">Integridade SHA-256:</span>
-            <code id="feed-sha" class="meta-hash">—</code>
+        </section>
+    
+        <!-- SEÇÃO 2: PAINEL OUT-OF-SAMPLE (OOS) -->
+        <section id="painel-oos" class="section">
+          <div class="container">
+            <div class="section-header">
+              <h2>Painel de Estratégias Validadas (Out-of-Sample)</h2>
+              <p class="section-desc">
+                Resultados medidos exclusivamente nos 30% finais fora da amostra, com execução na abertura da vela seguinte (<code>Open[t+1]</code>)
+                e custo friccional de 0,125% por lado. Nenhum preço de entrada ou stop é divulgado.
+              </p>
+            </div>
+            <div class="table-wrap">
+              <table class="oos-table">
+                <thead>
+                  <tr>
+                    <th>Ativo</th>
+                    <th>Estratégia</th>
+                    <th class="num">Sharpe OOS</th>
+                    <th class="num">MaxDD OOS (%)</th>
+                    <th>Estado Atual</th>
+                    <th class="num">Custo/Lado</th>
+                  </tr>
+                </thead>
+                <tbody id="oos-table-body">
+                  <tr>
+                    <td colspan="6" class="empty-cell">Carregando estratégias...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+    
+            <div class="section-cta">
+              <a class="btn btn-primary" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+                Entrar na lista de espera
+              </a>
+              <a class="btn btn-secondary" href="#planos">Conhecer os planos</a>
+            </div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- SEÇÃO 2: PAINEL OUT-OF-SAMPLE (OOS) -->
-    <section id="painel-oos" class="section">
-      <div class="container">
-        <div class="section-header">
-          <h2>Painel de Estratégias Validadas (Out-of-Sample)</h2>
-          <p class="section-desc">
-            Resultados medidos exclusivamente nos 30% finais fora da amostra, com execução na abertura da vela seguinte (Open[t+1])
-            e custo friccional de 0,125% por lado. Nenhum preço de entrada ou stop é divulgado.
-          </p>
-        </div>
-        <div class="table-wrap">
-          <table class="oos-table">
-            <thead>
-              <tr>
-                <th>Ativo</th>
-                <th>Estratégia</th>
-                <th class="num">Sharpe OOS</th>
-                <th class="num">MaxDD OOS (%)</th>
-                <th>Estado Atual</th>
-                <th class="num">Custo/Lado</th>
-              </tr>
-            </thead>
-            <tbody id="oos-table-body">
-              <tr>
-                <td colspan="6" class="empty-cell">Carregando estratégias...</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- SEÇÃO 3: METODOLOGIA -->
-    <section id="metodologia" class="section section-alt">
-      <div class="container">
-        <h2>Metodologia &amp; Integridade dos Dados</h2>
-        <div class="grid-3">
-          <article class="card method-card">
-            <span class="method-step">01</span>
-            <h3>Corte 70% / 30% OOS</h3>
-            <p>
-              As estratégias candidatas são selecionadas nos primeiros 70% do histórico (In-Sample) e auditadas
-              nos 30% finais sem reajuste de parâmetros, evitando ilusão estatística por sobreajuste.
+        </section>
+    
+        <!-- SEÇÃO 3: HISTÓRICO AUDITÁVEL & PROVA EM ANOS DE QUEDA -->
+        <section id="historico" class="section section-alt">
+          <div class="container">
+            <div class="section-header">
+              <h2>Histórico Auditável &amp; Prova em Anos de Queda</h2>
+              <p class="section-desc">
+                Arquivo aberto de leituras publicadas com hash SHA-256 verificável pelo payload canônico, acompanhado da comparação
+                de drawdown na janela fora da amostra (OOS) real.
+              </p>
+            </div>
+    
+            <h3 class="subsection-title">Leituras passadas datadas (SHA-256 verificável)</h3>
+            <div class="table-wrap">
+              <table class="oos-table audit-table">
+                <thead>
+                  <tr>
+                    <th>Data (UTC)</th>
+                    <th>Exposição</th>
+                    <th>Esticamento</th>
+                    <th>Estratégias OOS</th>
+                    <th>SHA-256 (payload canônico)</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body">
+                  <tr>
+                    <td data-label="Data (UTC)" class="mono asset-cell">2026-12-08</td>
+                    <td data-label="Exposição">0% Favorável</td>
+                    <td data-label="Esticamento" class="mono">26 / 100</td>
+                    <td data-label="Estratégias OOS">15 modelos (100% caixa)</td>
+                    <td data-label="SHA-256" class="hash-cell"><code>cf47b29875ad97f9acacef4e76ff0c73c25f8fa19076dd85504a949995779281</code></td>
+                  </tr>
+                  <tr>
+                    <td data-label="Data (UTC)" class="mono asset-cell">2026-12-04</td>
+                    <td data-label="Exposição">0% Favorável</td>
+                    <td data-label="Esticamento" class="mono">12 / 100</td>
+                    <td data-label="Estratégias OOS">3 modelos (100% caixa)</td>
+                    <td data-label="SHA-256" class="hash-cell"><code>15f20ad41c4cfd70f095508022542460d4233ac30fa3fc5f0da2f38115d277f5</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+    
+            <h3 class="subsection-title">Comportamento em quedas dentro da janela OOS validada (BTC)</h3>
+            <p class="section-note">
+              Na validação fora da amostra (30% finais do histórico, a partir de 09/08/2023 até 08/12/2026, com custo de 0,125% por lado),
+              o Bitcoin enfrentou correções relevantes, com destaque para 2026 (queda acumulada de <strong>-46,0%</strong> e drawdown intra-anual de <strong>-55,6%</strong> até 08/12/2026; em 2025, retorno de <strong>-6,3%</strong> e drawdown de <strong>-32,1%</strong>).
+              Os anos de 2018 (-73,4%) e 2022 (-64,2%) pertencem aos 70% iniciais (In-Sample) e, por rigor metodológico, não são exibidos como prova OOS.
             </p>
-          </article>
-          <article class="card method-card">
-            <span class="method-step">02</span>
-            <h3>Execução Realista (1D UTC)</h3>
-            <p>
-              Sinais são apurados apenas no fechamento da vela diária UTC, com entrada simulada na abertura do dia seguinte
-              e desconto obrigatório de 0,125% na entrada e 0,125% na saída (0,25% por ciclo completo).
+    
+            <div class="table-wrap">
+              <table class="oos-table">
+                <thead>
+                  <tr>
+                    <th>Referência / Modelo BTC</th>
+                    <th>Janela</th>
+                    <th class="num">MaxDD OOS (%)</th>
+                    <th class="num">Sharpe OOS</th>
+                    <th>Observação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="Modelo" class="asset-cell">Bitcoin (Buy &amp; Hold)</td>
+                    <td data-label="Janela" class="mono">2026 (01/01 a 08/12)</td>
+                    <td data-label="MaxDD OOS (%)" class="num">55.6%</td>
+                    <td data-label="Sharpe OOS" class="num">…</td>
+                    <td data-label="Observação">Retorno -46,0% no período</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Modelo" class="strategy-cell">Z-K-CHOP14-100</td>
+                    <td data-label="Janela" class="mono">OOS até 08/12/2026</td>
+                    <td data-label="MaxDD OOS (%)" class="num">23.1%</td>
+                    <td data-label="Sharpe OOS" class="num">1.30</td>
+                    <td data-label="Observação">Menor drawdown OOS entre modelos BTC</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Modelo" class="strategy-cell">OC-05</td>
+                    <td data-label="Janela" class="mono">OOS até 08/12/2026</td>
+                    <td data-label="MaxDD OOS (%)" class="num">32.0%</td>
+                    <td data-label="Sharpe OOS" class="num">0.88</td>
+                    <td data-label="Observação">Módulo cíclico Mayer Multiple</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Modelo" class="strategy-cell">X-ST7-2</td>
+                    <td data-label="Janela" class="mono">OOS até 08/12/2026</td>
+                    <td data-label="MaxDD OOS (%)" class="num">39.6%</td>
+                    <td data-label="Sharpe OOS" class="num">0.90</td>
+                    <td data-label="Observação">Supertrend ATR7 x 2</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Modelo" class="strategy-cell">Z-P-inside50-m20</td>
+                    <td data-label="Janela" class="mono">OOS até 08/12/2026</td>
+                    <td data-label="MaxDD OOS (%)" class="num">40.3%</td>
+                    <td data-label="Sharpe OOS" class="num">0.51</td>
+                    <td data-label="Observação">Inside bar + SMA50 / SMA20</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Modelo" class="strategy-cell">Y-LR30</td>
+                    <td data-label="Janela" class="mono">OOS até 08/12/2026</td>
+                    <td data-label="MaxDD OOS (%)" class="num">40.6%</td>
+                    <td data-label="Sharpe OOS" class="num">0.85</td>
+                    <td data-label="Observação">Regressão linear 30</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Modelo" class="strategy-cell">Z-K-MFIR30-60-40</td>
+                    <td data-label="Janela" class="mono">OOS até 08/12/2026</td>
+                    <td data-label="MaxDD OOS (%)" class="num">53.4%</td>
+                    <td data-label="Sharpe OOS" class="num">0.81</td>
+                    <td data-label="Observação">MFI(30) regime 60/40</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+    
+        <!-- SEÇÃO 4: METODOLOGIA -->
+        <section id="metodologia" class="section">
+          <div class="container">
+            <h2>Metodologia &amp; Artefatos Verificáveis</h2>
+            <div class="grid-3">
+              <article class="card method-card">
+                <span class="method-step">01</span>
+                <h3>Corte 70% / 30% OOS</h3>
+                <p>
+                  As estratégias candidatas são selecionadas nos primeiros 70% do histórico (In-Sample) e auditadas
+                  nos 30% finais sem reajuste de parâmetros, evitando ilusão estatística por sobreajuste.
+                </p>
+              </article>
+              <article class="card method-card">
+                <span class="method-step">02</span>
+                <h3>Execução Realista (1D UTC)</h3>
+                <p>
+                  Sinais são apurados apenas no fechamento da vela diária UTC, com entrada simulada na abertura do dia seguinte
+                  e desconto obrigatório de 0,125% na entrada e 0,125% na saída (0,25% por ciclo completo).
+                </p>
+              </article>
+              <article class="card method-card">
+                <span class="method-step">03</span>
+                <h3>Trava Gatekeeper &amp; SHA-256</h3>
+                <p>
+                  O feed público contém exclusivamente dados agregados e verificáveis por hash SHA-256. Nenhuma carteira pessoal,
+                  saldo, posição DeFi ou parâmetro proprietário interno é exportado.
+                </p>
+              </article>
+            </div>
+          </div>
+        </section>
+    
+        <!-- SEÇÃO 5: QUEM ANALISA (AUTORIDADE HONESTA) -->
+        <section id="quem-analisa" class="section section-alt">
+          <div class="container">
+            <div class="section-header">
+              <h2>Quem analisa</h2>
+              <p class="section-desc">
+                Sem promessas de retorno, sem depoimentos fabricados e sem equipe fictícia. A prova do projeto está nos artefatos públicos.
+              </p>
+            </div>
+    
+            <div class="author-grid">
+              <article class="card author-card">
+                <span class="method-step">RESPONSÁVEL TÉCNICO &amp; METODOLÓGICO</span>
+                <h3>Guilherme Porto Capibaribe</h3>
+                <p>
+                  Gestor hospitalar com mais de 13 anos de atuação em gestão em saúde (desde setembro de 2013) e advogado
+                  inscrito na OAB/RJ nº 145.908, com atuação em Direito Público.
+                </p>
+                <p>
+                  Conduz o desenho das regras de auditoria, a separação estrita entre amostra e validação cega (OOS) e a governança
+                  regulatória do CapibaQuant.
+                </p>
+              </article>
+    
+              <article class="card proof-card">
+                <span class="method-step">ARTEFATOS VERIFICÁVEIS</span>
+                <h3>O que você pode conferir antes de reservar</h3>
+                <ul class="proof-list">
+                  <li><strong>Hash SHA-256:</strong> assinatura determinística calculada sobre o payload canônico de cada leitura.</li>
+                  <li><strong>Histórico aberto:</strong> leituras datadas mantidas em arquivo público para conferência independente.</li>
+                  <li><strong>Regra dura de 24h:</strong> se a leitura ultrapassar 24 horas sem atualização válida, o painel oculta os números.</li>
+                  <li><strong>Metodologia explícita:</strong> corte 70%/30%, custo de 0,125% por lado e zero preço-alvo ou stop publicado.</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+    
+        <!-- SEÇÃO 6: PLANOS & PRÉ-RESERVA PILOTO 2027 -->
+        <section id="planos" class="section">
+          <div class="container">
+            <div class="section-header">
+              <h2>Planos: Pré-Reserva do Piloto 2027</h2>
+              <p class="section-desc">
+                Preço de referência de <strong>R$ 50/mês</strong> (ainda não validado comercialmente; sem cobrança e sem checkout ativo nesta fase).
+                Quando o piloto abrir em 2027, o pagamento será via <strong>Pix ou cartão de crédito</strong>, com garantia incondicional de 7 dias.
+              </p>
+            </div>
+    
+            <div class="plans-grid">
+              <article class="card plan-card">
+                <div class="plan-head">
+                  <span class="plan-tag">Pré-reserva · Piloto 2027</span>
+                  <h3>Essencial (Mensal)</h3>
+                  <p class="plan-price">
+                    <span class="price-ref">Referência: R$ 50</span><span class="price-unit">/mês</span>
+                  </p>
+                  <p class="plan-sub">Valor de referência em validação · Sem cobrança agora</p>
+                </div>
+                <ul class="plan-features">
+                  <li class="feat-yes">Relatórios semanais de mercado</li>
+                  <li class="feat-yes">Radar de métricas on-chain e ciclos</li>
+                  <li class="feat-no">Alertas em tempo real</li>
+                  <li class="feat-no">Teses aprofundadas de Altcoins</li>
+                  <li class="feat-yes">Garantia incondicional de 7 dias</li>
+                </ul>
+                <a class="btn btn-secondary btn-block" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+                  Entrar na lista de espera (Essencial)
+                </a>
+              </article>
+    
+              <article class="card plan-card plan-featured">
+                <div class="plan-head">
+                  <span class="plan-tag plan-tag-featured">Mais escolhido · Pré-reserva 2027</span>
+                  <h3>Pro (Anual)</h3>
+                  <p class="plan-price">
+                    <span class="price-ref">Base ref.: R$ 50</span><span class="price-unit">/mês (anual)</span>
+                  </p>
+                  <p class="plan-sub">Condição anual em validação · Sem checkout ativo agora</p>
+                </div>
+                <ul class="plan-features">
+                  <li class="feat-yes">Relatórios semanais de mercado</li>
+                  <li class="feat-yes">Radar de métricas on-chain e ciclos</li>
+                  <li class="feat-yes">Alertas em tempo real</li>
+                  <li class="feat-yes">Teses aprofundadas de Altcoins</li>
+                  <li class="feat-yes">Garantia incondicional de 7 dias</li>
+                </ul>
+                <a class="btn btn-primary btn-block" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+                  Entrar na lista de espera (Pro)
+                </a>
+              </article>
+            </div>
+    
+            <p class="plans-footnote">
+              Ao entrar na lista de espera, você não assume compromisso financeiro. Só coletamos nome e e-mail mediante consentimento explícito (LGPD).
             </p>
-          </article>
-          <article class="card method-card">
-            <span class="method-step">03</span>
-            <h3>Trava Gatekeeper &amp; Hash</h3>
-            <p>
-              O feed público contém exclusivamente dados agregados e verificáveis por hash SHA-256. Nenhuma carteira pessoal,
-              saldo, posição DeFi ou parâmetro proprietário interno é exportado.
-            </p>
-          </article>
+          </div>
+        </section>
+    
+        <!-- SEÇÃO 7: FAQ DO COMPRADOR QUANTITATIVO -->
+        <section id="faq" class="section section-alt">
+          <div class="container">
+            <div class="section-header">
+              <h2>Perguntas Frequentes (Comprador Quantitativo)</h2>
+              <p class="section-desc">Respostas diretas sobre escopo estatístico, validação fora da amostra, auditoria e pré-reserva.</p>
+            </div>
+    
+            <div class="faq-list">
+              <details class="card faq-item" open>
+                <summary>O CapibaQuant envia sinal de compra, venda, preço de entrada ou stop?</summary>
+                <p>
+                  Não. O CapibaQuant publica exclusivamente leituras estatísticas agregadas (índice de exposição, esticamento e estado
+                  observacional <code>Posicionado</code> ou <code>Caixa</code> dos modelos OOS). Nenhum preço de entrada, alvo ou stop é divulgado.
+                </p>
+              </details>
+    
+              <details class="card faq-item">
+                <summary>Como vocês evitam sobreajuste (overfitting) nos backtests?</summary>
+                <p>
+                  Todo o conjunto de modelos passa por divisão temporal estrita: os 70% iniciais do histórico selecionam parâmetros (In-Sample)
+                  e os 30% finais são avaliados uma única vez sem reajuste (Out-of-Sample), com execução simulada na abertura seguinte
+                  (<code>Open[t+1]</code>) e desconto obrigatório de 0,125% por lado.
+                </p>
+              </details>
+    
+              <details class="card faq-item">
+                <summary>Como posso auditar se uma leitura não foi alterada depois?</summary>
+                <p>
+                  Cada leitura publicada traz o hash SHA-256 calculado sobre o payload canônico (<code>date_utc</code>, <code>exposure_index</code>,
+                  <code>stretch_0_100</code>, <code>oos_strategies</code> e <code>daily_summary</code> com indentação 2). O histórico aberto permite
+                  conferir leituras passadas de forma independente.
+                </p>
+              </details>
+    
+              <details class="card faq-item">
+                <summary>Por que o painel exibe "Feed indisponível" quando passa de 24 horas?</summary>
+                <p>
+                  Por regra de integridade operacional: o sistema nunca exibe números defasados acima de 24 horas. Se o fechamento 1D UTC ainda
+                  não foi validado ou houve atraso na publicação, o painel oculta os KPIs e a tabela até a próxima leitura válida.
+                </p>
+              </details>
+    
+              <details class="card faq-item">
+                <summary>Como funciona a pré-reserva, o pagamento e a garantia de 7 dias?</summary>
+                <p>
+                  Não há cobrança nem checkout aberto neste momento. O preço de R$ 50/mês é uma referência em validação para o piloto 2027.
+                  Quando abrir, o pagamento será por Pix ou cartão de crédito (não aceitamos pagamento em cripto), com garantia incondicional
+                  de reembolso integral em até 7 dias para ambos os planos.
+                </p>
+              </details>
+            </div>
+    
+            <div class="section-cta">
+              <a class="btn btn-primary" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+                Entrar na lista de espera
+              </a>
+              <a class="btn btn-secondary" href="#planos">Conhecer os planos</a>
+            </div>
+          </div>
+        </section>
+    
+        <!-- SEÇÃO 8: AVISOS LEGAIS CVM 19/20 & LGPD -->
+        <section id="legal" class="section">
+          <div class="container">
+            <h2>Conformidade Regulatória (CVM) &amp; Privacidade (LGPD)</h2>
+            <div class="card legal-card">
+              <p>
+                <strong>Aviso Metodológico e de Não-Recomendação (Resoluções CVM nº 19/2021 e nº 20/2021):</strong>
+                O CapibaQuant é um observatório estatístico de caráter exclusivamente informativo e educacional.
+                Nenhuma informação publicada neste site constitui oferta, solicitação, consultoria de valores mobiliários,
+                gestão de recursos ou recomendação individualizada de compra, venda ou manutenção de criptoativos.
+                Rentabilidade passada e simulações históricas não garantem resultados futuros.
+              </p>
+              <p>
+                <strong>Privacidade e Proteção de Dados (LGPD, Lei nº 13.709/2018):</strong>
+                Este site estático não utiliza cookies de rastreamento ou publicidade de terceiros. Os dados informados
+                na lista de espera externa (nome e e-mail) são usados exclusivamente para comunicações sobre o lançamento
+                do piloto CapibaQuant, mediante consentimento do titular, que pode solicitar exclusão a qualquer momento pelo
+                canal de contato do controlador (Guilherme Porto Capibaribe, <code>capibatrader@gmail.com</code>).
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+    
+      <footer class="footer">
+        <div class="container footer-inner">
+          <p>CapibaQuant · Projeto BF-002 · Uso exclusivamente informativo e estatístico.</p>
+          <p class="footer-note">Sem cookies de rastreamento · Feed estático verificável por SHA-256</p>
         </div>
-      </div>
-    </section>
-
-    <!-- SEÇÃO 4: AVISOS LEGAIS CVM 19/20 & LGPD -->
-    <section id="legal" class="section">
-      <div class="container">
-        <h2>Conformidade Regulatória (CVM) &amp; Privacidade (LGPD)</h2>
-        <div class="card legal-card">
-          <p>
-            <strong>Aviso Metodológico e de Não-Recomendação (Resoluções CVM nº 19/2021 e nº 20/2021):</strong>
-            O CapibaQuant é um observatório estatístico de caráter exclusivamente informativo e educacional.
-            Nenhuma informação publicada neste site constitui oferta, solicitação, consultoria de valores mobiliários,
-            gestão de recursos ou recomendação individualizada de compra, venda ou manutenção de criptoativos.
-            Rentabilidade passada e simulações históricas não garantem resultados futuros.
-          </p>
-          <p>
-            <strong>Privacidade e Proteção de Dados (LGPD — Lei nº 13.709/2018):</strong>
-            Este site estático não utiliza cookies de rastreamento ou publicidade de terceiros. Os dados informados
-            na lista de espera externa (nome e e-mail) são usados exclusivamente para comunicações sobre o lançamento
-            do piloto CapibaQuant, mediante consentimento do titular, que pode solicitar exclusão a qualquer momento pelo
-            canal de contato do controlador (Guilherme Porto Capibaribe — <code>capibatrader@gmail.com</code>).
-          </p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="container footer-inner">
-      <p>CapibaQuant · Projeto BF-002 · Uso exclusivamente informativo e estatístico.</p>
-      <p class="footer-note">Sem cookies de rastreamento · Feed estático verificável por SHA-256</p>
-    </div>
-  </footer>
-
-  <script src="app.js" defer></script>
-</body>
-</html>
+      </footer>
+    
+      <script src="/app.js" defer></script>
+    </body>
+    </html>
+    
