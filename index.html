@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CapibaQuant — Diário Quantitativo &amp; Painel Out-of-Sample</title>
+  <meta name="description" content="Leitura estatística diária de criptoativos com validação fora da amostra (Out-of-Sample) e custo operacional explícito.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#inicio">CapibaQuant</a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="#diario">Diário</a>
+        <a href="#painel-oos">Painel OOS</a>
+        <a href="#metodologia">Metodologia</a>
+        <a href="#legal">CVM &amp; LGPD</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="inicio" class="hero">
+      <div class="container">
+        <p class="eyebrow">Observatório Quantitativo · Timeframe 1D UTC</p>
+        <h1>Estatística fora da amostra em criptoativos, sem ruído e sem recomendações.</h1>
+        <p class="lead">
+          Acompanhe o comportamento diário de modelos sistemáticos em Bitcoin e principais ativos digitais,
+          com corte rigoroso entre amostra histórica (70%) e validação cega (30%) descontando 0,125% por operação.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+            Entrar na Lista de Espera / Pré-Reserva
+          </a>
+          <a class="btn btn-secondary" href="#painel-oos">Ver Painel OOS</a>
+        </div>
+
+        <div id="diario" class="card diary-card">
+          <div class="card-header">
+            <h2>Diário Quantitativo — Última Leitura</h2>
+            <span id="status-badge" class="badge badge-neutral">Carregando feed...</span>
+          </div>
+          <div id="status-warning" class="alert hidden" role="status"></div>
+          <div class="kpi-grid">
+            <div class="kpi">
+              <span class="kpi-label">Data de Referência (UTC)</span>
+              <strong id="kpi-date">—</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Índice de Exposição Tática</span>
+              <strong id="kpi-exposure">—</strong>
+            </div>
+            <div class="kpi">
+              <span class="kpi-label">Termômetro de Esticamento</span>
+              <strong id="kpi-stretch">—</strong>
+            </div>
+          </div>
+          <p id="daily-summary" class="summary-text">Aguardando leitura do feed público...</p>
+          <p id="feed-meta" class="meta-line"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="painel-oos" class="section">
+      <div class="container">
+        <h2>Painel de Estratégias Validadas (Out-of-Sample)</h2>
+        <p class="section-desc">
+          Resultados medidos exclusivamente nos 30% finais fora da amostra, com execução na abertura da vela seguinte (Open[+1])
+          e custo friccional de 0,125% por lado. Nenhum preço de entrada ou stop é divulgado.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ativo</th>
+                <th>Estratégia</th>
+                <th>Sharpe OOS</th>
+                <th>MaxDD OOS (%)</th>
+                <th>Estado Atual</th>
+                <th>Custo/Lado</th>
+              </tr>
+            </thead>
+            <tbody id="oos-table-body">
+              <tr>
+                <td colspan="6" class="empty-cell">Carregando estratégias...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="metodologia" class="section section-alt">
+      <div class="container">
+        <h2>Metodologia &amp; Integridade dos Dados</h2>
+        <div class="grid-3">
+          <article class="card">
+            <h3>1. Corte 70% / 30% OOS</h3>
+            <p>
+              As estratégias candidatas são selecionadas nos primeiros 70% do histórico (In-Sample) e auditadas
+              nos 30% finais sem reajuste de parâmetros, evitando ilusão estatística por sobreajuste.
+            </p>
+          </article>
+          <article class="card">
+            <h3>2. Execução Realista (1D UTC)</h3>
+            <p>
+              Sinais são apurados apenas no fechamento da vela diária UTC, com entrada simulada na abertura do dia seguinte
+              e desconto obrigatório de 0,125% na entrada e 0,125% na saída (0,25% por ciclo completo).
+            </p>
+          </article>
+          <article class="card">
+            <h3>3. Trava Gatekeeper &amp; Hash</h3>
+            <p>
+              O feed público contém exclusivamente dados agregados e verificáveis por hash SHA-256. Nenhuma carteira pessoal,
+              saldo, posição DeFi ou parâmetro proprietário interno é exportado.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="legal" class="section">
+      <div class="container">
+        <h2>Conformidade Regulatória (CVM) &amp; Privacidade (LGPD)</h2>
+        <div class="card legal-card">
+          <p>
+            <strong>Aviso Metodológico e de Não-Recomendação (Resoluções CVM nº 19/2021 e nº 20/2021):</strong>
+            O CapibaQuant é um observatório estatístico de caráter exclusivamente informativo e educacional.
+            Nenhuma informação publicada neste site constitui oferta, solicitação, consultoria de valores mobiliários,
+            gestão de recursos ou recomendação individualizada de compra, venda ou manutenção de criptoativos.
+            Rentabilidade passada e simulações históricas não garantem resultados futuros.
+          </p>
+          <p>
+            <strong>Privacidade e Proteção de Dados (LGPD — Lei nº 13.709/2018):</strong>
+            Este site estático não utiliza cookies de rastreamento ou publicidade de terceiros. Os dados informados
+            na lista de espera externa (nome e e-mail) são usados exclusivamente para comunicações sobre o lançamento
+            do piloto CapibaQuant, mediante consentimento do titular, que pode solicitar exclusão a qualquer momento pelo
+            canal de contato do controlador (Guilherme Porto Capibaribe — <code>capibatrader@gmail.com</code>).
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>CapibaQuant · Projeto BF-002 · Uso exclusivamente informativo e estatístico.</p>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
