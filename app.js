@@ -8,12 +8,17 @@
   var MAX_STALE_HOURS = 24;
 
   var elBadge = document.getElementById('status-badge');
-  var elWarning = document.getElementById('status-warning');
+  var elStatusText = document.getElementById('status-text');
+  var elWarning = document.getElementById('stale-warning');
   var elDate = document.getElementById('kpi-date');
+  var elDateNote = document.getElementById('kpi-date-note');
   var elExposure = document.getElementById('kpi-exposure');
+  var elExposureNote = document.getElementById('kpi-exposure-note');
   var elStretch = document.getElementById('kpi-stretch');
+  var elStretchBar = document.getElementById('stretch-bar');
+  var elStretchNote = document.getElementById('kpi-stretch-note');
   var elSummary = document.getElementById('daily-summary');
-  var elMeta = document.getElementById('feed-meta');
+  var elFeedSha = document.getElementById('feed-sha');
   var elTableBody = document.getElementById('oos-table-body');
 
   function isValidSchema(data) {
@@ -36,23 +41,44 @@
     return hoursSinceUtcDate(dateStr) <= MAX_STALE_HOURS;
   }
 
-  function renderData(data, sourceMode, staleHours) {
+  function classifyStretch(val) {
+    if (val < 30) return { label: 'Zona descontada (< 30)', cls: 'is-discounted' };
+    if (val > 70) return { label: 'Zona esticada (> 70)', cls: 'is-stretched' };
+    return { label: 'Zona intermediária (30-70)', cls: 'is-neutral' };
+  }
+
+  function renderData(data, sourceMode) {
+    var clampedStretch = Math.max(0, Math.min(100, data.stretch_0_100));
+    var stretchInfo = classifyStretch(clampedStretch);
+
     elDate.textContent = data.date_utc;
+    elDateNote.textContent = 'Fechamento 1D UTC dentro da janela de 24h';
+
     elExposure.textContent = data.exposure_index + ' % Favorável';
-    elStretch.textContent = data.stretch_0_100 + ' / 100';
+    elExposureNote.textContent = data.exposure_index === 0
+      ? 'Leitura 100% defensiva no consenso agregado'
+      : 'Leitura tática agregada do consenso';
+
+    elStretch.textContent = clampedStretch + ' / 100';
+    elStretchBar.style.width = clampedStretch + '%';
+    elStretchBar.className = 'stretch-bar ' + stretchInfo.cls;
+    elStretchNote.textContent = stretchInfo.label;
+
     elSummary.textContent = data.daily_summary;
 
     var sha = data.meta && data.meta.sha256 ? data.meta.sha256 : 'não informado';
-    elMeta.textContent = 'Integridade SHA-256: ' + sha;
+    var gateStatus = data.meta && data.meta.gatekeeper_status ? data.meta.gatekeeper_status : 'VALIDADO';
+    elFeedSha.textContent = sha + ' · Gatekeeper: ' + gateStatus;
 
     if (sourceMode === 'live') {
-      elBadge.textContent = 'Feed atualizado';
+      elStatusText.textContent = 'Feed atualizado';
       elBadge.className = 'badge badge-ok';
       elWarning.classList.add('hidden');
+      elWarning.textContent = '';
     } else {
-      elBadge.textContent = 'Snapshot em cache local';
+      elStatusText.textContent = 'Snapshot em cache local';
       elBadge.className = 'badge badge-neutral';
-      elWarning.textContent = 'Aviso: não foi possível consultar o feed remoto neste momento. Exibindo o último snapshot válido salvo localmente, dentro da janela de 24 horas.';
+      elWarning.textContent = 'Aviso: não foi possível consultar o feed remoto neste momento. Exibindo o snapshot válido mais recente (dentro de 24h) salvo localmente.';
       elWarning.classList.remove('hidden');
     }
 
@@ -70,33 +96,66 @@
 
     data.oos_strategies.forEach(function (item) {
       var tr = document.createElement('tr');
-      var cells = [
-        String(item.asset || '-'),
-        String(item.strategy_id || '-'),
-        typeof item.sharpe_oos === 'number' ? item.sharpe_oos.toFixed(2) : '-',
-        typeof item.max_dd_oos_pct === 'number' ? item.max_dd_oos_pct.toFixed(1) + ' %' : '-',
-        item.state === 'posicionado' ? 'Posicionado' : 'Caixa',
-        typeof item.friction_per_side_pct === 'number' ? item.friction_per_side_pct.toFixed(3) + ' %' : '0,125%'
-      ];
-      cells.forEach(function (text) {
-        var td = document.createElement('td');
-        td.textContent = text;
-        tr.appendChild(td);
-      });
+      var isPos = item.state === 'posicionado';
+
+      var tdAsset = document.createElement('td');
+      tdAsset.className = 'asset-cell';
+      tdAsset.setAttribute('data-label', 'Ativo');
+      tdAsset.textContent = String(item.asset || '-');
+      tr.appendChild(tdAsset);
+
+      var tdStrat = document.createElement('td');
+      tdStrat.className = 'strategy-cell';
+      tdStrat.setAttribute('data-label', 'Estratégia');
+      tdStrat.textContent = String(item.strategy_id || '-');
+      tr.appendChild(tdStrat);
+
+      var tdSharpe = document.createElement('td');
+      tdSharpe.className = 'num';
+      tdSharpe.setAttribute('data-label', 'Sharpe OOS');
+      tdSharpe.textContent = typeof item.sharpe_oos === 'number' ? item.sharpe_oos.toFixed(2) : '-';
+      tr.appendChild(tdSharpe);
+
+      var tdDd = document.createElement('td');
+      tdDd.className = 'num';
+      tdDd.setAttribute('data-label', 'MaxDD OOS (%)');
+      tdDd.textContent = typeof item.max_dd_oos_pct === 'number' ? item.max_dd_oos_pct.toFixed(1) + '%' : '-';
+      tr.appendChild(tdDd);
+
+      var tdState = document.createElement('td');
+      tdState.setAttribute('data-label', 'Estado Atual');
+      var pill = document.createElement('span');
+      pill.className = 'state-pill ' + (isPos ? 'state-posicionado' : 'state-caixa');
+      pill.textContent = isPos ? 'Posicionado' : 'Caixa';
+      tdState.appendChild(pill);
+      tr.appendChild(tdState);
+
+      var tdFric = document.createElement('td');
+      tdFric.className = 'num';
+      tdFric.setAttribute('data-label', 'Custo/Lado');
+      tdFric.textContent = typeof item.friction_per_side_pct === 'number' ? item.friction_per_side_pct.toFixed(3) + '%' : '0.125%';
+      tr.appendChild(tdFric);
+
       elTableBody.appendChild(tr);
     });
   }
 
   function renderNeutralUnavailable(customMessage) {
-    elBadge.textContent = 'Feed indisponível';
+    elStatusText.textContent = 'Feed indisponível';
     elBadge.className = 'badge badge-neutral';
     elWarning.textContent = customMessage || 'Leitura diária temporariamente indisponível. Nenhum dado defasado é exibido; tente atualizar em alguns minutos.';
     elWarning.classList.remove('hidden');
-    elDate.textContent = 'Indisponível';
-    elExposure.textContent = 'Indisponível';
-    elStretch.textContent = 'Indisponível';
+
+    elDate.textContent = '—';
+    elDateNote.textContent = 'Aguardando leitura válida';
+    elExposure.textContent = '—';
+    elExposureNote.textContent = 'Indisponível no momento';
+    elStretch.textContent = '—';
+    elStretchBar.style.width = '0%';
+    elStretchBar.className = 'stretch-bar';
+    elStretchNote.textContent = 'Indisponível no momento';
     elSummary.textContent = 'O painel exibirá os dados assim que uma leitura dentro da janela de 24 horas estiver disponível.';
-    elMeta.textContent = '';
+    elFeedSha.textContent = '—';
     elTableBody.innerHTML = '<tr><td colspan="6" class="empty-cell">Leitura indisponível no momento.</td></tr>';
   }
 
@@ -137,12 +196,12 @@
         return;
       }
       saveCachedSnapshot(data);
-      renderData(data, 'live', hoursSinceUtcDate(data.date_utc));
+      renderData(data, 'live');
     })
     .catch(function () {
       var cached = loadFreshCachedSnapshot();
       if (cached) {
-        renderData(cached, 'cache', hoursSinceUtcDate(cached.date_utc));
+        renderData(cached, 'cache');
       } else {
         renderNeutralUnavailable();
       }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CapibaQuant — Diário Quantitativo &amp; Painel Out-of-Sample</title>
   <meta name="description" content="Leitura estatística diária de criptoativos com validação fora da amostra (Out-of-Sample) e custo operacional explícito.">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <header class="topbar">
@@ -21,6 +21,7 @@
   </header>
 
   <main>
+    <!-- SEÇÃO 1: LANDING & DIÁRIO QUANTITATIVO -->
     <section id="inicio" class="hero">
       <div class="container">
         <p class="eyebrow">Observatório Quantitativo · Timeframe 1D UTC</p>
@@ -29,7 +30,6 @@
           Acompanhe o comportamento diário de modelos sistemáticos em Bitcoin e principais ativos digitais,
           com corte rigoroso entre amostra histórica (70%) e validação cega (30%) descontando 0,125% por operação.
         </p>
-
         <div class="hero-actions">
           <a class="btn btn-primary" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
             Entrar na Lista de Espera / Pré-Reserva
@@ -39,48 +39,65 @@
 
         <div id="diario" class="card diary-card">
           <div class="card-header">
-            <h2>Diário Quantitativo — Última Leitura</h2>
-            <span id="status-badge" class="badge badge-neutral">Carregando feed...</span>
+            <div>
+              <h2>Diário Quantitativo — Última Leitura</h2>
+              <p class="card-subtitle">Fechamento diário 1D UTC · Dados públicos agregados</p>
+            </div>
+            <span id="status-badge" class="badge badge-neutral"><span class="status-dot" aria-hidden="true"></span><span id="status-text">Carregando feed...</span></span>
           </div>
-          <div id="status-warning" class="alert hidden" role="status"></div>
+
+          <div id="stale-warning" class="alert hidden" role="status"></div>
+
           <div class="kpi-grid">
-            <div class="kpi">
+            <div class="kpi kpi-date">
               <span class="kpi-label">Data de Referência (UTC)</span>
-              <strong id="kpi-date">—</strong>
+              <strong id="kpi-date" class="kpi-value mono">—</strong>
+              <span id="kpi-date-note" class="kpi-note">Aguardando fechamento UTC</span>
             </div>
-            <div class="kpi">
+            <div class="kpi kpi-primary">
               <span class="kpi-label">Índice de Exposição Tática</span>
-              <strong id="kpi-exposure">—</strong>
+              <strong id="kpi-exposure" class="kpi-value">—</strong>
+              <span id="kpi-exposure-note" class="kpi-note">Leitura agregada de regime</span>
             </div>
-            <div class="kpi">
+            <div class="kpi kpi-primary">
               <span class="kpi-label">Termômetro de Esticamento</span>
-              <strong id="kpi-stretch">—</strong>
+              <strong id="kpi-stretch" class="kpi-value">—</strong>
+              <div class="stretch-meter" aria-hidden="true">
+                <div id="stretch-bar" class="stretch-bar" style="width: 0%;"></div>
+              </div>
+              <span id="kpi-stretch-note" class="kpi-note">Escala 0 (descontado) a 100 (esticado)</span>
             </div>
           </div>
+
           <p id="daily-summary" class="summary-text">Aguardando leitura do feed público...</p>
-          <p id="feed-meta" class="meta-line"></p>
+          <div id="feed-meta" class="meta-bar">
+            <span class="meta-label">Integridade SHA-256:</span>
+            <code id="feed-sha" class="meta-hash">—</code>
+          </div>
         </div>
       </div>
     </section>
 
+    <!-- SEÇÃO 2: PAINEL OUT-OF-SAMPLE (OOS) -->
     <section id="painel-oos" class="section">
       <div class="container">
-        <h2>Painel de Estratégias Validadas (Out-of-Sample)</h2>
-        <p class="section-desc">
-          Resultados medidos exclusivamente nos 30% finais fora da amostra, com execução na abertura da vela seguinte (Open[+1])
-          e custo friccional de 0,125% por lado. Nenhum preço de entrada ou stop é divulgado.
-        </p>
-
+        <div class="section-header">
+          <h2>Painel de Estratégias Validadas (Out-of-Sample)</h2>
+          <p class="section-desc">
+            Resultados medidos exclusivamente nos 30% finais fora da amostra, com execução na abertura da vela seguinte (Open[t+1])
+            e custo friccional de 0,125% por lado. Nenhum preço de entrada ou stop é divulgado.
+          </p>
+        </div>
         <div class="table-wrap">
-          <table>
+          <table class="oos-table">
             <thead>
               <tr>
                 <th>Ativo</th>
                 <th>Estratégia</th>
-                <th>Sharpe OOS</th>
-                <th>MaxDD OOS (%)</th>
+                <th class="num">Sharpe OOS</th>
+                <th class="num">MaxDD OOS (%)</th>
                 <th>Estado Atual</th>
-                <th>Custo/Lado</th>
+                <th class="num">Custo/Lado</th>
               </tr>
             </thead>
             <tbody id="oos-table-body">
@@ -93,26 +110,30 @@
       </div>
     </section>
 
+    <!-- SEÇÃO 3: METODOLOGIA -->
     <section id="metodologia" class="section section-alt">
       <div class="container">
         <h2>Metodologia &amp; Integridade dos Dados</h2>
         <div class="grid-3">
-          <article class="card">
-            <h3>1. Corte 70% / 30% OOS</h3>
+          <article class="card method-card">
+            <span class="method-step">01</span>
+            <h3>Corte 70% / 30% OOS</h3>
             <p>
               As estratégias candidatas são selecionadas nos primeiros 70% do histórico (In-Sample) e auditadas
               nos 30% finais sem reajuste de parâmetros, evitando ilusão estatística por sobreajuste.
             </p>
           </article>
-          <article class="card">
-            <h3>2. Execução Realista (1D UTC)</h3>
+          <article class="card method-card">
+            <span class="method-step">02</span>
+            <h3>Execução Realista (1D UTC)</h3>
             <p>
               Sinais são apurados apenas no fechamento da vela diária UTC, com entrada simulada na abertura do dia seguinte
               e desconto obrigatório de 0,125% na entrada e 0,125% na saída (0,25% por ciclo completo).
             </p>
           </article>
-          <article class="card">
-            <h3>3. Trava Gatekeeper &amp; Hash</h3>
+          <article class="card method-card">
+            <span class="method-step">03</span>
+            <h3>Trava Gatekeeper &amp; Hash</h3>
             <p>
               O feed público contém exclusivamente dados agregados e verificáveis por hash SHA-256. Nenhuma carteira pessoal,
               saldo, posição DeFi ou parâmetro proprietário interno é exportado.
@@ -122,6 +143,7 @@
       </div>
     </section>
 
+    <!-- SEÇÃO 4: AVISOS LEGAIS CVM 19/20 & LGPD -->
     <section id="legal" class="section">
       <div class="container">
         <h2>Conformidade Regulatória (CVM) &amp; Privacidade (LGPD)</h2>
@@ -146,11 +168,12 @@
   </main>
 
   <footer class="footer">
-    <div class="container">
+    <div class="container footer-inner">
       <p>CapibaQuant · Projeto BF-002 · Uso exclusivamente informativo e estatístico.</p>
+      <p class="footer-note">Sem cookies de rastreamento · Feed estático verificável por SHA-256</p>
     </div>
   </footer>
 
-  <script src="/app.js" defer></script>
+  <script src="app.js" defer></script>
 </body>
 </html>
