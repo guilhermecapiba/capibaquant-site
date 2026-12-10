@@ -14,6 +14,7 @@
       <nav class="nav" aria-label="Navegação principal">
         <a href="#diario">Painéis do Dia</a>
         <a href="#painel-oos">Painel OOS</a>
+        <a id="nav-placar-link" class="hidden" href="#placar-previsoes">Placar</a>
         <a href="#historico">Histórico</a>
         <a href="#metodologia">Metodologia</a>
         <a href="#quem-analisa">Quem analisa</a>
@@ -222,8 +223,104 @@
       </div>
     </section>
 
+    <!-- SEÇÃO 2B: PLACAR DO REGISTRO DE PREVISÕES (OCULTO QUANDO O FEED ESTÁ VENCIDO > 24H) -->
+    <section id="placar-previsoes" class="section hidden" aria-live="polite">
+      <div class="container">
+        <div class="section-header section-header-row">
+          <div>
+            <h2>Placar Público do Registro de Previsões</h2>
+            <p class="section-desc">
+              Confronto contínuo entre cada leitura diária publicada e o resultado líquido após o horizonte fixo de validação. Todos os acertos e erros permanecem publicados, sem edição retroativa.
+            </p>
+          </div>
+          <span id="scorecard-verified-stamp" class="verified-stamp">Verificado em: aguardando</span>
+        </div>
+
+        <div class="card scorecard-card">
+          <div class="scorecard-grid">
+            <div class="kpi kpi-primary scorecard-rate-panel">
+              <span class="kpi-label">Taxa de Acerto Direcional</span>
+              <strong id="scorecard-hit-rate" class="kpi-value kpi-value-lg">--</strong>
+              <span id="scorecard-sample-meta" class="kpi-note">Amostra e período carregados do feed ao vivo</span>
+            </div>
+
+            <div class="kpi scorecard-outcome scorecard-hits">
+              <span class="kpi-label">Acertos Liquidados</span>
+              <strong id="scorecard-hits" class="kpi-value kpi-value-lg">--</strong>
+              <span id="scorecard-hits-share" class="kpi-note">Retorno líquido positivo no horizonte</span>
+            </div>
+
+            <div class="kpi scorecard-outcome scorecard-misses">
+              <span class="kpi-label">Erros Liquidados</span>
+              <strong id="scorecard-misses" class="kpi-value kpi-value-lg">--</strong>
+              <span id="scorecard-misses-share" class="kpi-note">Retorno líquido menor ou igual a zero</span>
+            </div>
+          </div>
+
+          <div class="scorecard-split-wrap" aria-label="Proporção entre acertos e erros">
+            <div class="scorecard-split-bar" aria-hidden="true">
+              <div id="scorecard-bar-hits" class="scorecard-bar-hits" style="width: 0%;"></div>
+              <div id="scorecard-bar-misses" class="scorecard-bar-misses" style="width: 0%;"></div>
+            </div>
+            <div class="scorecard-split-legend">
+              <span id="scorecard-legend-hits" class="legend-hit">Acertos: --</span>
+              <span id="scorecard-legend-misses" class="legend-miss">Erros: --</span>
+            </div>
+          </div>
+
+          <div class="scorecard-secondary-grid">
+            <div class="scorecard-mini">
+              <span class="kpi-label">Chamadas Liquidadas (Amostra)</span>
+              <strong id="scorecard-settled" class="mono">--</strong>
+            </div>
+            <div class="scorecard-mini">
+              <span class="kpi-label">Período da Amostra (UTC)</span>
+              <strong id="scorecard-period" class="mono">--</strong>
+            </div>
+            <div class="scorecard-mini">
+              <span class="kpi-label">Dias Neutros (Fora da Taxa)</span>
+              <strong id="scorecard-neutral" class="mono">--</strong>
+            </div>
+            <div class="scorecard-mini">
+              <span class="kpi-label">Leituras em Aberto</span>
+              <strong id="scorecard-open" class="mono">--</strong>
+            </div>
+          </div>
+
+          <p id="scorecard-neutral-note" class="scorecard-rule-note">
+            Dias neutros (exposição abaixo do corte direcional) não entram no numerador nem no denominador da taxa de acerto.
+          </p>
+          <p id="scorecard-method-note" class="scorecard-method-meta">
+            Regra de liquidação lida do feed público.
+          </p>
+        </div>
+
+        <div id="scorecard-recent-wrap" class="scorecard-recent-wrap hidden">
+          <h3 class="subsection-title">Registros recentes do feed ao vivo</h3>
+          <div class="table-wrap">
+            <table class="oos-table scorecard-table">
+              <thead>
+                <tr>
+                  <th>Data (UTC)</th>
+                  <th class="num">Exposição</th>
+                  <th>Chamada</th>
+                  <th class="num">Retorno Líquido</th>
+                  <th>Situação</th>
+                </tr>
+              </thead>
+              <tbody id="scorecard-recent-body">
+                <tr>
+                  <td colspan="5" class="empty-cell">Aguardando registros...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- SEÇÃO 3: HISTÓRICO AUDITÁVEL & PROVA EM ANOS DE QUEDA -->
-    <section id="historico" class="section">
+    <section id="historico" class="section section-alt">
       <div class="container">
         <div class="section-header section-header-row">
           <div>
@@ -341,7 +438,7 @@
     </section>
 
     <!-- SEÇÃO 4: METODOLOGIA COMPLETA (ESTRUTURA ADAPTADA AO CAPIBAQUANT) -->
-    <section id="metodologia" class="section section-alt">
+    <section id="metodologia" class="section">
       <div class="container">
         <div class="section-header section-header-row">
           <div>
@@ -350,7 +447,7 @@
               Documentação completa de coleta, indicadores próprios, ponderação, bandas de regime, placar público e limites declarados do modelo.
             </p>
           </div>
-          <span class="verified-stamp">Última revisão: 09/12/2026</span>
+          <span class="verified-stamp">Última revisão: 10/12/2026</span>
         </div>
 
         <!-- 4.1 Selos numéricos no topo -->
@@ -425,7 +522,7 @@
             Novos indicadores próprios passam continuamente pelo mesmo crivo estatístico antes de entrar em produção.
           </p>
           <p>
-            Na tabela abaixo estão os 15 modelos ativos no feed público conforme o corte validado da <code>MATRIZ_OOS_V2</code> até <code>22/10/2026</code> (custo de 0,125% por lado, execução em <code>Open[t+1]</code>). Essas métricas permanecem congeladas no corte de validação até nova revalidação documentada na planilha, não constituindo série diária recalculada entre leituras. O campo de taxa de acerto em porcentagem por indicador aguarda a consolidação do registro de previsões e das contagens de trades vencedores na janela OOS.
+            Na tabela abaixo estão os 15 modelos ativos no feed público conforme o corte validado da <code>MATRIZ_OOS_V2</code> até <code>22/10/2026</code> (custo de 0,125% por lado, execução em <code>Open[t+1]</code>). Essas métricas permanecem congeladas no corte de validação até nova revalidação documentada na planilha, não constituindo série diária recalculada entre leituras. A taxa de acerto individual por indicador aguarda apuração segregada na planilha; a taxa agregada do consenso é publicada ao vivo no <a href="#placar-previsoes">Placar do Registro de Previsões</a> quando o feed está ativo.
           </p>
         </div>
 
@@ -446,7 +543,7 @@
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
                 <td data-label="Indicador" class="strategy-cell">Y-LR30</td>
                 <td data-label="Explicação">Inclinação de regressão linear de 30 dias para identificar tendência sustentada de alta.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (49 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (49 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.94</td>
                 <td data-label="MaxDD OOS (%)" class="num">17.9%</td>
               </tr>
@@ -454,7 +551,7 @@
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
                 <td data-label="Indicador" class="strategy-cell">Z-P-inside50-m20</td>
                 <td data-label="Explicação">Rompimento da máxima de inside bar acima da SMA50 com saída abaixo da SMA20.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (17 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (17 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.93</td>
                 <td data-label="MaxDD OOS (%)" class="num">22.3%</td>
               </tr>
@@ -462,7 +559,7 @@
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
                 <td data-label="Indicador" class="strategy-cell">Z-K-CHOP14-100</td>
                 <td data-label="Explicação">Captura saída de lateralização (Choppiness 14 baixo) com preço acima da SMA100.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (17 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (17 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">1.32</td>
                 <td data-label="MaxDD OOS (%)" class="num">21.0%</td>
               </tr>
@@ -470,7 +567,7 @@
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
                 <td data-label="Indicador" class="strategy-cell">Z-K-MFIR30-60-40</td>
                 <td data-label="Explicação">Fluxo de dinheiro ponderado por volume (MFI 30) operando em regime assimétrico 60/40.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (8 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (8 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.86</td>
                 <td data-label="MaxDD OOS (%)" class="num">53.4%</td>
               </tr>
@@ -478,7 +575,7 @@
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
                 <td data-label="Indicador" class="strategy-cell">X-ST7-2</td>
                 <td data-label="Explicação">Filtro direcional por volatilidade (Supertrend com ATR de 7 dias e fator 2).</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (25 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (25 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.83</td>
                 <td data-label="MaxDD OOS (%)" class="num">39.6%</td>
               </tr>
@@ -486,7 +583,7 @@
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
                 <td data-label="Indicador" class="strategy-cell">OC-05</td>
                 <td data-label="Explicação">Módulo cíclico de distância da SMA200 (Mayer Multiple entre 1,0 e 2,4) para evitar extremos.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (15 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (15 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.89</td>
                 <td data-label="MaxDD OOS (%)" class="num">32.0%</td>
               </tr>
@@ -494,7 +591,7 @@
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
                 <td data-label="Indicador" class="strategy-cell">Z-K-MFIR10-55-45</td>
                 <td data-label="Explicação">Fluxo de dinheiro de curto prazo (MFI 10) em regime de transição 55/45.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (39 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (39 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.59</td>
                 <td data-label="MaxDD OOS (%)" class="num">48.2%</td>
               </tr>
@@ -502,7 +599,7 @@
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
                 <td data-label="Indicador" class="strategy-cell">Z-ST10-2.5</td>
                 <td data-label="Explicação">Seguidor de tendência por volatilidade (Supertrend ATR 10 x 2,5) adaptado a ETH.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (16 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (16 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.55</td>
                 <td data-label="MaxDD OOS (%)" class="num">58.6%</td>
               </tr>
@@ -510,7 +607,7 @@
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
                 <td data-label="Indicador" class="strategy-cell">Z-MACD24-50-5</td>
                 <td data-label="Explicação">Aceleração de momentum via histograma paramétrico (24, 50, 5) em velas 1D.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (36 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (36 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.70</td>
                 <td data-label="MaxDD OOS (%)" class="num">48.6%</td>
               </tr>
@@ -518,7 +615,7 @@
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
                 <td data-label="Indicador" class="strategy-cell">Z-K-FI34</td>
                 <td data-label="Explicação">Índice de Força de 34 dias combinando variação de preço e volume negociado.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (31 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (31 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.91</td>
                 <td data-label="MaxDD OOS (%)" class="num">53.5%</td>
               </tr>
@@ -526,7 +623,7 @@
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
                 <td data-label="Indicador" class="strategy-cell">R3-SHM-20-1.5-200</td>
                 <td data-label="Explicação">Filtro de retorno ajustado ao risco em janela móvel de 20 dias (&gt;= 1,5) acima da SMA200.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (18 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (18 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.58</td>
                 <td data-label="MaxDD OOS (%)" class="num">40.4%</td>
               </tr>
@@ -534,7 +631,7 @@
                 <td data-label="Ativo" class="asset-cell">BNB/USD</td>
                 <td data-label="Indicador" class="strategy-cell">X-EMAX8-30</td>
                 <td data-label="Explicação">Cruzamento paramétrico de média exponencial rápida (8 dias) sobre média intermediária (30 dias).</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (12 trades OOS; janela 11/10/2024 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (12 trades OOS; janela 11/10/2024 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.83</td>
                 <td data-label="MaxDD OOS (%)" class="num">32.7%</td>
               </tr>
@@ -542,7 +639,7 @@
                 <td data-label="Ativo" class="asset-cell">BNB/USD</td>
                 <td data-label="Indicador" class="strategy-cell">R3-ULCER-14-5-50</td>
                 <td data-label="Explicação">Trava de estresse de queda (Ulcer Index 14 &lt; 5%) com ROC positivo acima da SMA50.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (36 trades OOS; janela 11/10/2024 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (36 trades OOS; janela 11/10/2024 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.56</td>
                 <td data-label="MaxDD OOS (%)" class="num">37.9%</td>
               </tr>
@@ -550,7 +647,7 @@
                 <td data-label="Ativo" class="asset-cell">BNB/USD</td>
                 <td data-label="Indicador" class="strategy-cell">R3-ERK-14-0.45-50</td>
                 <td data-label="Explicação">Índice de eficiência direcional de Kaufman (14 dias &gt;= 0,45) acima da SMA50.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (11 trades OOS; janela 11/10/2024 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (11 trades OOS; janela 11/10/2024 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.54</td>
                 <td data-label="MaxDD OOS (%)" class="num">25.1%</td>
               </tr>
@@ -558,7 +655,7 @@
                 <td data-label="Ativo" class="asset-cell">XRP/USD</td>
                 <td data-label="Indicador" class="strategy-cell">Z-K-SRSI21-21</td>
                 <td data-label="Explicação">Oscilador estocástico sobre o RSI (21/21) em regime assimétrico 60/40.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente do registro (23 trades OOS; janela 12/08/2024 a 22/10/2026)</td>
+                <td data-label="Taxa de Acerto OOS">Pendente por indicador (23 trades OOS; janela 12/08/2024 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.88</td>
                 <td data-label="MaxDD OOS (%)" class="num">58.5%</td>
               </tr>
@@ -595,14 +692,13 @@
         <h3 class="subsection-title">6. Placar público e registro de previsões</h3>
         <div class="card method-detail-card">
           <p>
-            Cada leitura publicada no fechamento <code>1D UTC</code> é gravada no momento da emissão com hash SHA-256 e confrontada com o fechamento real ao término do horizonte definido de validação.
-            A taxa de acerto é calculada exclusivamente como <strong>acertos direcionais divididos pelo total de chamadas direcionais liquidadas naquele horizonte</strong>, atualizando-se a cada novo fechamento conforme as chamadas se resolvem.
+            Cada leitura publicada no fechamento <code>1D UTC</code> é gravada na aba <code>REGISTRO_PREVISOES</code> com horizonte fixo de <strong>7 dias corridos</strong>: entrada simulada em <code>Open[t+1]</code>, saída em <code>Close[t+7]</code> e desconto de <strong>0,25% por operação completa</strong> (0,125% por lado).
           </p>
           <p>
-            Dias sem chamada direcional (como exposição defensiva <code>0%</code> com modelos em caixa) são registrados como neutros e não inflam a taxa de acerto. Todos os erros permanecem publicados, sem edição retroativa.
+            Leituras com Índice de Exposição Tática maior ou igual a <strong>50%</strong> contam como chamada direcional (<code>ALTA</code>) e são liquidadas como <code>ACERTO</code> (retorno líquido positivo) ou <code>ERRO</code> (retorno líquido menor ou igual a zero) quando o fechamento de <code>t+7</code> é confirmado. Dias com exposição abaixo de 50% são registrados como <code>NEUTRO</code> e ficam fora do numerador e do denominador da taxa de acerto.
           </p>
           <p class="scorecard-status">
-            <strong>Estado atual do placar público:</strong> regra metodológica fechada e aguardando ativação da aba de registro histórico diário no motor para exibição das chamadas liquidadas no feed.
+            <strong>Exibição no site:</strong> o placar ao vivo é lido diretamente do bloco <code>prediction_track_record</code> do feed público e fica oculto automaticamente sempre que o feed ultrapassa a trava máxima de 24 horas.
           </p>
         </div>
 
@@ -625,14 +721,14 @@
             O uso das leituras deste painel segue integralmente os avisos regulatórios das <strong>Resoluções CVM nº 19/2021 e nº 20/2021</strong> e as diretrizes de privacidade da <strong>LGPD (Lei nº 13.709/2018)</strong> detalhados na <a href="#legal">seção legal abaixo</a>.
           </p>
           <p>
-            <strong>Última revisão metodológica: 09/12/2026.</strong> Compromisso de transparência: qualquer alteração material nas regras de cálculo, fontes, horizonte de validação ou ponderação será datada publicamente no histórico de revisões antes de entrar em produção.
+            <strong>Última revisão metodológica: 10/12/2026.</strong> Compromisso de transparência: qualquer alteração material nas regras de cálculo, fontes, horizonte de validação ou ponderação será datada publicamente no histórico de revisões antes de entrar em produção.
           </p>
         </div>
       </div>
     </section>
 
     <!-- SEÇÃO 5: QUEM ANALISA (AUTORIDADE HONESTA) -->
-    <section id="quem-analisa" class="section">
+    <section id="quem-analisa" class="section section-alt">
       <div class="container">
         <div class="section-header">
           <h2>Quem analisa</h2>
@@ -661,7 +757,7 @@
             <ul class="proof-list">
               <li><strong>Hash SHA-256:</strong> assinatura determinística calculada sobre o payload canônico de cada leitura.</li>
               <li><strong>Histórico aberto:</strong> leituras datadas mantidas em arquivo público para conferência independente.</li>
-              <li><strong>Regra dura de 24h:</strong> se a leitura ultrapassar 24 horas sem atualização válida, o painel oculta os números.</li>
+              <li><strong>Regra dura de 24h:</strong> se a leitura ultrapassar 24 horas sem atualização válida, o painel oculta os números e o placar.</li>
               <li><strong>Metodologia explícita:</strong> corte 70%/30%, custo de 0,125% por lado e zero preço-alvo ou stop publicado.</li>
             </ul>
           </article>
@@ -670,7 +766,7 @@
     </section>
 
     <!-- SEÇÃO 6: PLANOS & PRÉ-RESERVA PILOTO 2027 -->
-    <section id="planos" class="section section-alt">
+    <section id="planos" class="section">
       <div class="container">
         <div class="section-header">
           <h2>Planos: Pré-Reserva do Piloto 2027</h2>
@@ -769,7 +865,7 @@
     </section>
 
     <!-- SEÇÃO 7: FAQ DO COMPRADOR QUANTITATIVO -->
-    <section id="faq" class="section">
+    <section id="faq" class="section section-alt">
       <div class="container">
         <div class="section-header">
           <h2>Perguntas Frequentes (Comprador Quantitativo)</h2>
@@ -807,7 +903,7 @@
             <summary>Por que o painel exibe "Feed indisponível" quando passa de 24 horas?</summary>
             <p>
               Por regra de integridade operacional: o sistema nunca exibe números defasados acima de 24 horas. Se o fechamento 1D UTC ainda
-              não foi validado ou houve atraso na publicação, o painel oculta os KPIs e a tabela até a próxima leitura válida.
+              não foi validado ou houve atraso na publicação, o painel oculta os KPIs, a tabela e o placar do registro de previsões até a próxima leitura válida.
             </p>
           </details>
 
@@ -830,7 +926,7 @@
     </section>
 
     <!-- SEÇÃO 8: AVISOS LEGAIS CVM 19/20 & LGPD -->
-    <section id="legal" class="section section-alt">
+    <section id="legal" class="section">
       <div class="container">
         <h2>Conformidade Regulatória (CVM) e Privacidade (LGPD)</h2>
         <div class="card legal-card">

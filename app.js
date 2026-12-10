@@ -27,6 +27,28 @@
   var elBtnDownloadCard = document.getElementById('btn-download-card');
   var elDownloadHint = document.getElementById('download-hint');
 
+  var elNavScorecard = document.getElementById('nav-placar-link');
+  var elScorecardSection = document.getElementById('placar-previsoes');
+  var elScorecardStamp = document.getElementById('scorecard-verified-stamp');
+  var elScorecardHitRate = document.getElementById('scorecard-hit-rate');
+  var elScorecardSampleMeta = document.getElementById('scorecard-sample-meta');
+  var elScorecardHits = document.getElementById('scorecard-hits');
+  var elScorecardHitsShare = document.getElementById('scorecard-hits-share');
+  var elScorecardMisses = document.getElementById('scorecard-misses');
+  var elScorecardMissesShare = document.getElementById('scorecard-misses-share');
+  var elScorecardBarHits = document.getElementById('scorecard-bar-hits');
+  var elScorecardBarMisses = document.getElementById('scorecard-bar-misses');
+  var elScorecardLegendHits = document.getElementById('scorecard-legend-hits');
+  var elScorecardLegendMisses = document.getElementById('scorecard-legend-misses');
+  var elScorecardSettled = document.getElementById('scorecard-settled');
+  var elScorecardPeriod = document.getElementById('scorecard-period');
+  var elScorecardNeutral = document.getElementById('scorecard-neutral');
+  var elScorecardOpen = document.getElementById('scorecard-open');
+  var elScorecardNeutralNote = document.getElementById('scorecard-neutral-note');
+  var elScorecardMethodNote = document.getElementById('scorecard-method-note');
+  var elScorecardRecentWrap = document.getElementById('scorecard-recent-wrap');
+  var elScorecardRecentBody = document.getElementById('scorecard-recent-body');
+
   var currentValidData = null;
   var currentHashOnly = '';
 
@@ -37,6 +59,17 @@
     if (typeof data.stretch_0_100 !== 'number' || !isFinite(data.stretch_0_100)) return false;
     if (!Array.isArray(data.oos_strategies)) return false;
     if (typeof data.daily_summary !== 'string' || !data.daily_summary.trim()) return false;
+    return true;
+  }
+
+  function isValidActiveTrackRecord(tr) {
+    if (!tr || typeof tr !== 'object') return false;
+    if (tr.status !== 'ATIVO') return false;
+    if (typeof tr.settled_calls !== 'number' || !isFinite(tr.settled_calls) || tr.settled_calls <= 0) return false;
+    if (typeof tr.hits !== 'number' || !isFinite(tr.hits) || tr.hits < 0) return false;
+    if (typeof tr.misses !== 'number' || !isFinite(tr.misses) || tr.misses < 0) return false;
+    if (typeof tr.hit_rate_pct !== 'number' || !isFinite(tr.hit_rate_pct)) return false;
+    if (typeof tr.sample_start_utc !== 'string' || typeof tr.sample_end_utc !== 'string') return false;
     return true;
   }
 
@@ -61,6 +94,172 @@
     var p = String(dateStr || '').split('-');
     if (p.length !== 3) return dateStr;
     return p[2] + '/' + p[1] + '/' + p[0];
+  }
+
+  function formatIntBr(val) {
+    if (typeof val !== 'number' || !isFinite(val)) return '--';
+    return Math.round(val).toLocaleString('pt-BR');
+  }
+
+  function formatPctBr(val, decimals) {
+    if (typeof val !== 'number' || !isFinite(val)) return '--';
+    var d = typeof decimals === 'number' ? decimals : 2;
+    return val.toFixed(d).replace('.', ',') + '%';
+  }
+
+  function hideScorecard() {
+    if (elScorecardSection) elScorecardSection.classList.add('hidden');
+    if (elNavScorecard) elNavScorecard.classList.add('hidden');
+    if (elScorecardStamp) elScorecardStamp.textContent = 'Verificado em: indisponível';
+    if (elScorecardHitRate) elScorecardHitRate.textContent = '--';
+    if (elScorecardSampleMeta) elScorecardSampleMeta.textContent = 'Indisponível no momento';
+    if (elScorecardHits) elScorecardHits.textContent = '--';
+    if (elScorecardHitsShare) elScorecardHitsShare.textContent = '--';
+    if (elScorecardMisses) elScorecardMisses.textContent = '--';
+    if (elScorecardMissesShare) elScorecardMissesShare.textContent = '--';
+    if (elScorecardBarHits) elScorecardBarHits.style.width = '0%';
+    if (elScorecardBarMisses) elScorecardBarMisses.style.width = '0%';
+    if (elScorecardLegendHits) elScorecardLegendHits.textContent = 'Acertos: --';
+    if (elScorecardLegendMisses) elScorecardLegendMisses.textContent = 'Erros: --';
+    if (elScorecardSettled) elScorecardSettled.textContent = '--';
+    if (elScorecardPeriod) elScorecardPeriod.textContent = '--';
+    if (elScorecardNeutral) elScorecardNeutral.textContent = '--';
+    if (elScorecardOpen) elScorecardOpen.textContent = '--';
+    if (elScorecardRecentWrap) elScorecardRecentWrap.classList.add('hidden');
+    if (elScorecardRecentBody) {
+      elScorecardRecentBody.innerHTML = '<tr><td colspan="5" class="empty-cell">Indisponível no momento.</td></tr>';
+    }
+  }
+
+  function renderScorecard(data) {
+    var tr = data && data.prediction_track_record ? data.prediction_track_record : null;
+    if (!isValidActiveTrackRecord(tr)) {
+      hideScorecard();
+      return;
+    }
+
+    var brDate = formatDateBr(data.date_utc);
+    var hitsSharePct = (tr.hits / tr.settled_calls) * 100;
+    var missesSharePct = (tr.misses / tr.settled_calls) * 100;
+    var periodBr = formatDateBr(tr.sample_start_utc) + ' a ' + formatDateBr(tr.sample_end_utc);
+    var neutralCount = typeof tr.neutral_days === 'number' && isFinite(tr.neutral_days) ? tr.neutral_days : 0;
+    var openCount = typeof tr.open_calls === 'number' && isFinite(tr.open_calls) ? tr.open_calls : 0;
+    var horizon = typeof tr.horizon_days === 'number' && isFinite(tr.horizon_days) ? tr.horizon_days : 7;
+    var threshold = typeof tr.directional_threshold_pct === 'number' && isFinite(tr.directional_threshold_pct) ? tr.directional_threshold_pct : 50;
+    var costPct = typeof tr.round_trip_cost_pct === 'number' && isFinite(tr.round_trip_cost_pct) ? tr.round_trip_cost_pct : 0.25;
+    var entryRule = tr.entry_rule ? String(tr.entry_rule) : 'Open[t+1]';
+    var exitRule = tr.exit_rule ? String(tr.exit_rule) : 'Close[t+7]';
+
+    if (elScorecardStamp) elScorecardStamp.textContent = 'Verificado em: ' + brDate;
+    if (elScorecardHitRate) elScorecardHitRate.textContent = formatPctBr(tr.hit_rate_pct, 2);
+    if (elScorecardSampleMeta) {
+      elScorecardSampleMeta.textContent =
+        formatIntBr(tr.settled_calls) + ' chamadas liquidadas | ' + periodBr;
+    }
+
+    if (elScorecardHits) elScorecardHits.textContent = formatIntBr(tr.hits);
+    if (elScorecardHitsShare) {
+      elScorecardHitsShare.textContent = formatPctBr(hitsSharePct, 2) + ' das chamadas liquidadas';
+    }
+
+    if (elScorecardMisses) elScorecardMisses.textContent = formatIntBr(tr.misses);
+    if (elScorecardMissesShare) {
+      elScorecardMissesShare.textContent = formatPctBr(missesSharePct, 2) + ' das chamadas liquidadas';
+    }
+
+    if (elScorecardBarHits) elScorecardBarHits.style.width = hitsSharePct.toFixed(2) + '%';
+    if (elScorecardBarMisses) elScorecardBarMisses.style.width = missesSharePct.toFixed(2) + '%';
+    if (elScorecardLegendHits) {
+      elScorecardLegendHits.textContent = 'Acertos: ' + formatIntBr(tr.hits) + ' (' + formatPctBr(hitsSharePct, 2) + ')';
+    }
+    if (elScorecardLegendMisses) {
+      elScorecardLegendMisses.textContent = 'Erros: ' + formatIntBr(tr.misses) + ' (' + formatPctBr(missesSharePct, 2) + ')';
+    }
+
+    if (elScorecardSettled) elScorecardSettled.textContent = formatIntBr(tr.settled_calls);
+    if (elScorecardPeriod) elScorecardPeriod.textContent = periodBr;
+    if (elScorecardNeutral) elScorecardNeutral.textContent = formatIntBr(neutralCount);
+    if (elScorecardOpen) elScorecardOpen.textContent = formatIntBr(openCount);
+
+    if (elScorecardNeutralNote) {
+      elScorecardNeutralNote.textContent =
+        'Nota metodológica: os ' + formatIntBr(neutralCount) + ' dias neutros (exposição abaixo de ' +
+        formatIntBr(threshold) + '%) não entram no numerador nem no denominador da taxa de acerto.';
+    }
+    if (elScorecardMethodNote) {
+      elScorecardMethodNote.textContent =
+        'Horizonte de ' + formatIntBr(horizon) + ' dias corridos · Entrada em ' + entryRule +
+        ' · Saída em ' + exitRule + ' · Custo de ' + formatPctBr(costPct, 2) +
+        ' por operação completa · Chamada direcional com exposição >= ' + formatIntBr(threshold) + '%.';
+    }
+
+    if (elScorecardRecentWrap && elScorecardRecentBody) {
+      var recent = Array.isArray(tr.recent_records) ? tr.recent_records.slice(0, 12) : [];
+      if (recent.length > 0) {
+        elScorecardRecentBody.innerHTML = '';
+        recent.forEach(function (rec) {
+          var row = document.createElement('tr');
+          var st = String(rec.status || '').toUpperCase();
+
+          var tdDate = document.createElement('td');
+          tdDate.className = 'mono asset-cell';
+          tdDate.setAttribute('data-label', 'Data (UTC)');
+          tdDate.textContent = String(rec.date_utc || '--');
+          row.appendChild(tdDate);
+
+          var tdExp = document.createElement('td');
+          tdExp.className = 'num';
+          tdExp.setAttribute('data-label', 'Exposição');
+          tdExp.textContent = typeof rec.exposure_index === 'number' ? formatPctBr(rec.exposure_index, 0) : '--';
+          row.appendChild(tdExp);
+
+          var tdCall = document.createElement('td');
+          tdCall.setAttribute('data-label', 'Chamada');
+          tdCall.textContent = rec.call === 'ALTA' ? 'ALTA (>= ' + threshold + '%)' : 'NEUTRO';
+          row.appendChild(tdCall);
+
+          var tdRet = document.createElement('td');
+          tdRet.className = 'num';
+          tdRet.setAttribute('data-label', 'Retorno Líquido');
+          if (typeof rec.net_return_pct === 'number' && isFinite(rec.net_return_pct)) {
+            var sign = rec.net_return_pct > 0 ? '+' : '';
+            tdRet.textContent = sign + formatPctBr(rec.net_return_pct, 2);
+            if (rec.net_return_pct > 0) tdRet.classList.add('pos');
+            else if (rec.net_return_pct < 0) tdRet.classList.add('neg');
+          } else {
+            tdRet.textContent = 'N/A';
+          }
+          row.appendChild(tdRet);
+
+          var tdStatus = document.createElement('td');
+          tdStatus.setAttribute('data-label', 'Situação');
+          var pill = document.createElement('span');
+          if (st === 'ACERTO') {
+            pill.className = 'state-pill state-acerto';
+            pill.textContent = 'ACERTO';
+          } else if (st === 'ERRO') {
+            pill.className = 'state-pill state-erro';
+            pill.textContent = 'ERRO';
+          } else if (st === 'EM_ABERTO') {
+            pill.className = 'state-pill state-aberto';
+            pill.textContent = 'EM_ABERTO';
+          } else {
+            pill.className = 'state-pill state-caixa';
+            pill.textContent = st || 'NEUTRO';
+          }
+          tdStatus.appendChild(pill);
+          row.appendChild(tdStatus);
+
+          elScorecardRecentBody.appendChild(row);
+        });
+        elScorecardRecentWrap.classList.remove('hidden');
+      } else {
+        elScorecardRecentWrap.classList.add('hidden');
+      }
+    }
+
+    if (elScorecardSection) elScorecardSection.classList.remove('hidden');
+    if (elNavScorecard) elNavScorecard.classList.remove('hidden');
   }
 
   function appendLiveReadingToHistory(data) {
@@ -206,6 +405,8 @@
       elWarning.classList.remove('hidden');
     }
 
+    renderScorecard(data);
+
     elTableBody.innerHTML = '';
     if (data.oos_strategies.length === 0) {
       var emptyRow = document.createElement('tr');
@@ -296,6 +497,8 @@
     if (elDownloadHint) elDownloadHint.textContent = 'Disponível quando a leitura estiver ativa dentro de 24h.';
 
     elTableBody.innerHTML = '<tr><td colspan="6" class="empty-cell">Leitura indisponível no momento.</td></tr>';
+
+    hideScorecard();
   }
 
   function setupLenses() {
