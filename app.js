@@ -11,24 +11,32 @@
   var elDiaryStamp = document.getElementById('diary-verified-stamp');
   var elOosStamp = document.getElementById('oos-verified-stamp');
   var elDate = document.getElementById('kpi-date');
-  var elDateNote = document.getElementById('kpi-date-note');
+  var elAge = document.getElementById('kpi-age');
+  var elRegime = document.getElementById('kpi-regime');
+  var elRegimeNote = document.getElementById('kpi-regime-note');
   var elExposure = document.getElementById('kpi-exposure');
   var elExposureNote = document.getElementById('kpi-exposure-note');
   var elStretch = document.getElementById('kpi-stretch');
   var elStretchBar = document.getElementById('stretch-bar');
   var elStretchNote = document.getElementById('kpi-stretch-note');
+  var elModelsPos = document.getElementById('kpi-models-pos');
+  var elModelsCash = document.getElementById('kpi-models-cash');
   var elSummary = document.getElementById('daily-summary');
   var elFeedSha = document.getElementById('feed-sha');
-  var elOosPanelsContainer = document.getElementById('oos-panels-container');
-  var elHistoryBody = document.getElementById('history-table-body');
-  var elLensHistoryBody = document.getElementById('lens-history-body');
+  var elAssetMatrixBody = document.getElementById('asset-matrix-body');
+  var elDetailTitle = document.getElementById('detail-asset-title');
+  var elDetailThreeState = document.getElementById('detail-three-state');
+  var elDetailUsdCount = document.getElementById('detail-usd-count');
+  var elDetailBtcCount = document.getElementById('detail-btc-count');
+  var elDetailModelsBody = document.getElementById('detail-models-body');
+  var elDetailFootnote = document.getElementById('detail-footnote');
   var elLensNumeroText = document.getElementById('lens-numero-text');
+  var elHistoryBody = document.getElementById('history-table-body');
   var elBtnCopyHash = document.getElementById('btn-copy-hash');
   var elBtnDownloadCard = document.getElementById('btn-download-card');
-  var elDownloadHint = document.getElementById('download-hint');
 
-  var elNavScorecard = document.getElementById('nav-placar-link');
   var elScorecardSection = document.getElementById('placar-previsoes');
+  var elScorecardUnavailable = document.getElementById('scorecard-unavailable-box');
   var elScorecardStamp = document.getElementById('scorecard-verified-stamp');
   var elScorecardHitRate = document.getElementById('scorecard-hit-rate');
   var elScorecardSampleMeta = document.getElementById('scorecard-sample-meta');
@@ -51,6 +59,10 @@
 
   var currentValidData = null;
   var currentHashOnly = '';
+  var selectedAsset = 'BTC';
+  var selectedPair = 'USD';
+  var groupedByAsset = {};
+  var assetOrder = [];
 
   function isValidSchema(data) {
     if (!data || typeof data !== 'object') return false;
@@ -80,8 +92,21 @@
   }
 
   function isFreshWithin24h(dateStr) {
+    return hoursSinceUtcDate(dateStr) <= MAX_STALE_HOURS;
+  }
+
+  function formatReadingAge(dateStr) {
     var hours = hoursSinceUtcDate(dateStr);
-    return hours <= MAX_STALE_HOURS;
+    if (!isFinite(hours)) return '--';
+    if (hours <= 0) return '0h (fechamento UTC atual)';
+    var wholeHours = Math.floor(hours);
+    return wholeHours + 'h após fechamento UTC';
+  }
+
+  function classifyRegime(exposure) {
+    if (exposure <= 0) return { label: 'Defensivo', note: 'Consenso agregado em caixa' };
+    if (exposure < 50) return { label: 'Misto', note: 'Exposição tática parcial' };
+    return { label: 'Favorável', note: 'Consenso tático comprador' };
   }
 
   function classifyStretch(val) {
@@ -111,123 +136,196 @@
     return num < 10 ? '0' + num : String(num);
   }
 
-  function renderOosPanelsByAsset(strategies) {
-    if (!elOosPanelsContainer) return;
-    elOosPanelsContainer.innerHTML = '';
+  function getStrategyPair(item) {
+    var raw = item && (item.pair || item.par) ? String(item.pair || item.par).trim().toUpperCase() : 'USD';
+    return raw === 'BTC' ? 'BTC' : 'USD';
+  }
 
-    if (!Array.isArray(strategies) || strategies.length === 0) {
-      var emptyCard = document.createElement('div');
-      emptyCard.className = 'card oos-coin-panel';
-      var emptyMsg = document.createElement('p');
-      emptyMsg.className = 'empty-cell';
-      emptyMsg.textContent = 'Nenhum modelo OOS elegível registrado nesta leitura.';
-      emptyCard.appendChild(emptyMsg);
-      elOosPanelsContainer.appendChild(emptyCard);
+  function groupStrategies(strategies) {
+    groupedByAsset = {};
+    assetOrder = [];
+    strategies.forEach(function (item) {
+      var assetKey = String(item.asset || 'OUTRO').trim().toUpperCase();
+      if (!groupedByAsset[assetKey]) {
+        groupedByAsset[assetKey] = { USD: [], BTC: [] };
+        assetOrder.push(assetKey);
+      }
+      var pair = getStrategyPair(item);
+      groupedByAsset[assetKey][pair].push(item);
+    });
+  }
+
+  function computeThreeState(assetKey, btcUsdPosCount) {
+    var group = groupedByAsset[assetKey];
+    if (!group) return { label: 'Caixa', cls: 'state-caixa' };
+
+    var usdList = group.USD;
+    var btcList = group.BTC;
+    var usdPos = usdList.filter(function (s) { return s.state === 'posicionado'; }).length;
+    var btcPos = btcList.filter(function (s) { return s.state === 'posicionado'; }).length;
+
+    if (assetKey === 'BTC') {
+      if (usdList.length > 0 && usdPos * 2 > usdList.length) return { label: 'Somente BTC (' + usdPos + '/' + usdList.length + ')', cls: 'state-btc-only' };
+      return { label: 'Caixa', cls: 'state-caixa' };
+    }
+
+    if (usdList.length > 0 && usdPos * 2 > usdList.length && btcList.length > 0 && btcPos * 2 > btcList.length) {
+      return { label: 'Altcoin', cls: 'state-altcoin' };
+    }
+    if (btcUsdPosCount > 0 && (btcList.length === 0 || btcPos * 2 <= btcList.length)) {
+      return { label: 'Somente BTC', cls: 'state-btc-only' };
+    }
+    return { label: 'Caixa', cls: 'state-caixa' };
+  }
+
+  function formatPairRatio(list) {
+    if (!list || list.length === 0) return 'Sem modelo';
+    var pos = list.filter(function (s) { return s.state === 'posicionado'; }).length;
+    return pos + '/' + list.length + (pos === 1 ? ' posicionado' : ' posicionados');
+  }
+
+  function renderDetailPanel() {
+    if (!elDetailTitle || !elDetailModelsBody) return;
+
+    var group = groupedByAsset[selectedAsset];
+    if (!group) {
+      elDetailTitle.textContent = 'Nenhum ativo';
+      elDetailThreeState.textContent = '--';
+      elDetailThreeState.className = 'state-pill state-caixa';
+      elDetailUsdCount.textContent = '--';
+      elDetailBtcCount.textContent = '--';
+      elDetailModelsBody.innerHTML = '<tr><td colspan="5" class="empty-cell">Nenhum modelo carregado.</td></tr>';
       return;
     }
 
-    var groups = {};
-    var order = [];
-    strategies.forEach(function (item) {
-      var assetKey = String(item.asset || 'OUTRO').trim().toUpperCase();
-      if (!groups[assetKey]) {
-        groups[assetKey] = [];
-        order.push(assetKey);
-      }
-      groups[assetKey].push(item);
+    var btcGroup = groupedByAsset.BTC ? groupedByAsset.BTC.USD : [];
+    var btcUsdPosRaw = btcGroup.filter(function (s) { return s.state === 'posicionado'; }).length;
+    var btcUsdPosCount = (btcGroup.length > 0 && btcUsdPosRaw * 2 > btcGroup.length) ? btcUsdPosRaw : 0;
+    var threeState = computeThreeState(selectedAsset, btcUsdPosCount);
+
+    elDetailTitle.textContent = selectedAsset + ' (' + selectedPair + ')';
+    elDetailThreeState.textContent = threeState.label;
+    elDetailThreeState.className = 'state-pill ' + threeState.cls;
+    elDetailUsdCount.textContent = formatPairRatio(group.USD);
+    elDetailBtcCount.textContent = selectedAsset === 'BTC' ? 'Referência (/USD)' : formatPairRatio(group.BTC);
+
+    var list = selectedPair === 'BTC' ? group.BTC : group.USD;
+    elDetailModelsBody.innerHTML = '';
+
+    if (!list || list.length === 0) {
+      var msg = selectedAsset === 'BTC' && selectedPair === 'BTC'
+        ? 'BTC é a moeda de referência para os pares /BTC.'
+        : 'Nenhum modelo ' + selectedAsset + '/' + selectedPair + ' validado no feed atual.';
+      elDetailModelsBody.innerHTML = '<tr><td colspan="5" class="empty-cell">' + msg + '</td></tr>';
+      return;
+    }
+
+    list.forEach(function (item, idx) {
+      var tr = document.createElement('tr');
+      var isPos = item.state === 'posicionado';
+
+      var tdModel = document.createElement('td');
+      tdModel.className = 'asset-cell';
+      tdModel.textContent = item.id ? String(item.id) : ('Modelo ' + selectedAsset + '-' + selectedPair + '-' + pad2(idx + 1));
+      tr.appendChild(tdModel);
+
+      var tdSharpe = document.createElement('td');
+      tdSharpe.className = 'num';
+      tdSharpe.textContent = typeof item.sharpe_oos === 'number' ? item.sharpe_oos.toFixed(2) : '--';
+      tr.appendChild(tdSharpe);
+
+      var tdDd = document.createElement('td');
+      tdDd.className = 'num';
+      tdDd.textContent = typeof item.max_dd_oos_pct === 'number' ? item.max_dd_oos_pct.toFixed(1) + '%' : '--';
+      tr.appendChild(tdDd);
+
+      var tdState = document.createElement('td');
+      var pill = document.createElement('span');
+      pill.className = 'state-pill ' + (isPos ? 'state-posicionado' : 'state-caixa');
+      pill.textContent = isPos ? 'Posicionado' : 'Caixa';
+      tdState.appendChild(pill);
+      tr.appendChild(tdState);
+
+      var tdFric = document.createElement('td');
+      tdFric.className = 'num';
+      tdFric.textContent = typeof item.friction_per_side_pct === 'number' ? item.friction_per_side_pct.toFixed(3) + '%' : '0.125%';
+      tr.appendChild(tdFric);
+
+      elDetailModelsBody.appendChild(tr);
     });
 
-    order.forEach(function (assetKey) {
-      var list = groups[assetKey];
-      var posCount = list.filter(function (s) { return s.state === 'posicionado'; }).length;
+    if (elDetailFootnote) {
+      elDetailFootnote.textContent =
+        'Amostra ativa: ' + list.length + (list.length === 1 ? ' modelo' : ' modelos') +
+        ' em ' + selectedAsset + '/' + selectedPair + '. Execução em Open[t+1] com fricção de 0,125% por lado.';
+    }
+  }
 
-      var panel = document.createElement('article');
-      panel.className = 'card oos-coin-panel';
+  function renderAssetMatrix(strategies) {
+    if (!elAssetMatrixBody) return;
+    elAssetMatrixBody.innerHTML = '';
 
-      var header = document.createElement('div');
-      header.className = 'oos-coin-header';
+    if (!Array.isArray(strategies) || strategies.length === 0) {
+      elAssetMatrixBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Nenhum modelo OOS elegível registrado nesta leitura.</td></tr>';
+      groupStrategies([]);
+      renderDetailPanel();
+      return;
+    }
 
-      var title = document.createElement('h3');
-      title.className = 'oos-coin-title';
-      title.textContent = assetKey + '/USD';
-      header.appendChild(title);
+    groupStrategies(strategies);
+    if (!groupedByAsset[selectedAsset]) {
+      selectedAsset = assetOrder[0] || 'BTC';
+    }
 
-      var badge = document.createElement('span');
-      badge.className = 'oos-coin-badge';
-      badge.textContent =
-        list.length + (list.length === 1 ? ' modelo' : ' modelos') +
-        ' · ' + (posCount === 0 ? '100% caixa' : posCount + ' posicionado' + (posCount > 1 ? 's' : ''));
-      header.appendChild(badge);
+    var btcGroup = groupedByAsset.BTC ? groupedByAsset.BTC.USD : [];
+    var btcUsdPosRaw = btcGroup.filter(function (s) { return s.state === 'posicionado'; }).length;
+    var btcUsdPosCount = (btcGroup.length > 0 && btcUsdPosRaw * 2 > btcGroup.length) ? btcUsdPosRaw : 0;
 
-      panel.appendChild(header);
+    assetOrder.forEach(function (assetKey) {
+      var group = groupedByAsset[assetKey];
+      var tr = document.createElement('tr');
+      if (assetKey === selectedAsset) tr.classList.add('is-selected');
 
-      var wrap = document.createElement('div');
-      wrap.className = 'table-wrap';
+      var tdAsset = document.createElement('td');
+      tdAsset.className = 'asset-cell';
+      tdAsset.textContent = assetKey;
+      tr.appendChild(tdAsset);
 
-      var table = document.createElement('table');
-      table.className = 'oos-table';
+      var tdUsd = document.createElement('td');
+      tdUsd.className = 'mono';
+      tdUsd.textContent = formatPairRatio(group.USD);
+      tr.appendChild(tdUsd);
 
-      var thead = document.createElement('thead');
-      var headRow = document.createElement('tr');
-      ['Modelo', 'Sharpe OOS', 'MaxDD OOS (%)', 'Estado Atual', 'Custo/Lado'].forEach(function (colTitle, idx) {
-        var th = document.createElement('th');
-        if (idx === 1 || idx === 2 || idx === 4) th.className = 'num';
-        th.textContent = colTitle;
-        headRow.appendChild(th);
-      });
-      thead.appendChild(headRow);
-      table.appendChild(thead);
+      var tdBtc = document.createElement('td');
+      tdBtc.className = 'mono';
+      tdBtc.textContent = assetKey === 'BTC' ? 'Referência' : formatPairRatio(group.BTC);
+      tr.appendChild(tdBtc);
 
-      var tbody = document.createElement('tbody');
-      list.forEach(function (item, idx) {
-        var tr = document.createElement('tr');
-        var isPos = item.state === 'posicionado';
+      var threeState = computeThreeState(assetKey, btcUsdPosCount);
+      var tdThree = document.createElement('td');
+      var pill = document.createElement('span');
+      pill.className = 'state-pill ' + threeState.cls;
+      pill.textContent = threeState.label;
+      tdThree.appendChild(pill);
+      tr.appendChild(tdThree);
 
-        var tdModel = document.createElement('td');
-        tdModel.className = 'strategy-cell';
-        tdModel.setAttribute('data-label', 'Modelo');
-        tdModel.textContent = 'Modelo ' + assetKey + '-' + pad2(idx + 1);
-        tr.appendChild(tdModel);
-
-        var tdSharpe = document.createElement('td');
-        tdSharpe.className = 'num';
-        tdSharpe.setAttribute('data-label', 'Sharpe OOS');
-        tdSharpe.textContent = typeof item.sharpe_oos === 'number' ? item.sharpe_oos.toFixed(2) : '--';
-        tr.appendChild(tdSharpe);
-
-        var tdDd = document.createElement('td');
-        tdDd.className = 'num';
-        tdDd.setAttribute('data-label', 'MaxDD OOS (%)');
-        tdDd.textContent = typeof item.max_dd_oos_pct === 'number' ? item.max_dd_oos_pct.toFixed(1) + '%' : '--';
-        tr.appendChild(tdDd);
-
-        var tdState = document.createElement('td');
-        tdState.setAttribute('data-label', 'Estado Atual');
-        var pill = document.createElement('span');
-        pill.className = 'state-pill ' + (isPos ? 'state-posicionado' : 'state-caixa');
-        pill.textContent = isPos ? 'Posicionado' : 'Caixa';
-        tdState.appendChild(pill);
-        tr.appendChild(tdState);
-
-        var tdFric = document.createElement('td');
-        tdFric.className = 'num';
-        tdFric.setAttribute('data-label', 'Custo/Lado');
-        tdFric.textContent = typeof item.friction_per_side_pct === 'number' ? item.friction_per_side_pct.toFixed(3) + '%' : '0.125%';
-        tr.appendChild(tdFric);
-
-        tbody.appendChild(tr);
+      tr.addEventListener('click', function () {
+        selectedAsset = assetKey;
+        var rows = elAssetMatrixBody.querySelectorAll('tr');
+        rows.forEach(function (r) { r.classList.remove('is-selected'); });
+        tr.classList.add('is-selected');
+        renderDetailPanel();
       });
 
-      table.appendChild(tbody);
-      wrap.appendChild(table);
-      panel.appendChild(wrap);
-      elOosPanelsContainer.appendChild(panel);
+      elAssetMatrixBody.appendChild(tr);
     });
+
+    renderDetailPanel();
   }
 
   function hideScorecard() {
     if (elScorecardSection) elScorecardSection.classList.add('hidden');
-    if (elNavScorecard) elNavScorecard.classList.add('hidden');
+    if (elScorecardUnavailable) elScorecardUnavailable.classList.remove('hidden');
     if (elScorecardStamp) elScorecardStamp.textContent = 'Verificado em: indisponível';
     if (elScorecardHitRate) elScorecardHitRate.textContent = '--';
     if (elScorecardSampleMeta) elScorecardSampleMeta.textContent = 'Indisponível no momento';
@@ -244,9 +342,6 @@
     if (elScorecardNeutral) elScorecardNeutral.textContent = '--';
     if (elScorecardOpen) elScorecardOpen.textContent = '--';
     if (elScorecardRecentWrap) elScorecardRecentWrap.classList.add('hidden');
-    if (elScorecardRecentBody) {
-      elScorecardRecentBody.innerHTML = '<tr><td colspan="5" class="empty-cell">Indisponível no momento.</td></tr>';
-    }
   }
 
   function renderScorecard(data) {
@@ -270,30 +365,15 @@
 
     if (elScorecardStamp) elScorecardStamp.textContent = 'Verificado em: ' + brDate;
     if (elScorecardHitRate) elScorecardHitRate.textContent = formatPctBr(tr.hit_rate_pct, 2);
-    if (elScorecardSampleMeta) {
-      elScorecardSampleMeta.textContent =
-        formatIntBr(tr.settled_calls) + ' chamadas liquidadas | ' + periodBr;
-    }
-
+    if (elScorecardSampleMeta) elScorecardSampleMeta.textContent = formatIntBr(tr.settled_calls) + ' chamadas liquidadas | ' + periodBr;
     if (elScorecardHits) elScorecardHits.textContent = formatIntBr(tr.hits);
-    if (elScorecardHitsShare) {
-      elScorecardHitsShare.textContent = formatPctBr(hitsSharePct, 2) + ' das chamadas liquidadas';
-    }
-
+    if (elScorecardHitsShare) elScorecardHitsShare.textContent = formatPctBr(hitsSharePct, 2) + ' das chamadas liquidadas';
     if (elScorecardMisses) elScorecardMisses.textContent = formatIntBr(tr.misses);
-    if (elScorecardMissesShare) {
-      elScorecardMissesShare.textContent = formatPctBr(missesSharePct, 2) + ' das chamadas liquidadas';
-    }
-
+    if (elScorecardMissesShare) elScorecardMissesShare.textContent = formatPctBr(missesSharePct, 2) + ' das chamadas liquidadas';
     if (elScorecardBarHits) elScorecardBarHits.style.width = hitsSharePct.toFixed(2) + '%';
     if (elScorecardBarMisses) elScorecardBarMisses.style.width = missesSharePct.toFixed(2) + '%';
-    if (elScorecardLegendHits) {
-      elScorecardLegendHits.textContent = 'Acertos: ' + formatIntBr(tr.hits) + ' (' + formatPctBr(hitsSharePct, 2) + ')';
-    }
-    if (elScorecardLegendMisses) {
-      elScorecardLegendMisses.textContent = 'Erros: ' + formatIntBr(tr.misses) + ' (' + formatPctBr(missesSharePct, 2) + ')';
-    }
-
+    if (elScorecardLegendHits) elScorecardLegendHits.textContent = 'Acertos: ' + formatIntBr(tr.hits) + ' (' + formatPctBr(hitsSharePct, 2) + ')';
+    if (elScorecardLegendMisses) elScorecardLegendMisses.textContent = 'Erros: ' + formatIntBr(tr.misses) + ' (' + formatPctBr(missesSharePct, 2) + ')';
     if (elScorecardSettled) elScorecardSettled.textContent = formatIntBr(tr.settled_calls);
     if (elScorecardPeriod) elScorecardPeriod.textContent = periodBr;
     if (elScorecardNeutral) elScorecardNeutral.textContent = formatIntBr(neutralCount);
@@ -321,24 +401,20 @@
 
           var tdDate = document.createElement('td');
           tdDate.className = 'mono asset-cell';
-          tdDate.setAttribute('data-label', 'Data (UTC)');
           tdDate.textContent = String(rec.date_utc || '--');
           row.appendChild(tdDate);
 
           var tdExp = document.createElement('td');
           tdExp.className = 'num';
-          tdExp.setAttribute('data-label', 'Exposição');
           tdExp.textContent = typeof rec.exposure_index === 'number' ? formatPctBr(rec.exposure_index, 0) : '--';
           row.appendChild(tdExp);
 
           var tdCall = document.createElement('td');
-          tdCall.setAttribute('data-label', 'Chamada');
           tdCall.textContent = rec.call === 'ALTA' ? 'ALTA (>= ' + threshold + '%)' : 'NEUTRO';
           row.appendChild(tdCall);
 
           var tdRet = document.createElement('td');
           tdRet.className = 'num';
-          tdRet.setAttribute('data-label', 'Retorno Líquido');
           if (typeof rec.net_return_pct === 'number' && isFinite(rec.net_return_pct)) {
             var sign = rec.net_return_pct > 0 ? '+' : '';
             tdRet.textContent = sign + formatPctBr(rec.net_return_pct, 2);
@@ -350,21 +426,12 @@
           row.appendChild(tdRet);
 
           var tdStatus = document.createElement('td');
-          tdStatus.setAttribute('data-label', 'Situação');
           var pill = document.createElement('span');
-          if (st === 'ACERTO') {
-            pill.className = 'state-pill state-acerto';
-            pill.textContent = 'ACERTO';
-          } else if (st === 'ERRO') {
-            pill.className = 'state-pill state-erro';
-            pill.textContent = 'ERRO';
-          } else if (st === 'EM_ABERTO') {
-            pill.className = 'state-pill state-aberto';
-            pill.textContent = 'EM_ABERTO';
-          } else {
-            pill.className = 'state-pill state-caixa';
-            pill.textContent = st || 'NEUTRO';
-          }
+          if (st === 'ACERTO') pill.className = 'state-pill state-acerto';
+          else if (st === 'ERRO') pill.className = 'state-pill state-erro';
+          else if (st === 'EM_ABERTO') pill.className = 'state-pill state-aberto';
+          else pill.className = 'state-pill state-caixa';
+          pill.textContent = st || 'NEUTRO';
           tdStatus.appendChild(pill);
           row.appendChild(tdStatus);
 
@@ -377,112 +444,71 @@
     }
 
     if (elScorecardSection) elScorecardSection.classList.remove('hidden');
-    if (elNavScorecard) elNavScorecard.classList.remove('hidden');
+    if (elScorecardUnavailable) elScorecardUnavailable.classList.add('hidden');
   }
 
   function appendLiveReadingToHistory(data) {
-    if (!data || !data.meta || !data.meta.sha256) return;
+    if (!data || !data.meta || !data.meta.sha256 || !elHistoryBody) return;
     var clampedStretch = Math.max(0, Math.min(100, data.stretch_0_100));
-
-    if (elHistoryBody) {
-      var rows = elHistoryBody.querySelectorAll('tr');
-      var exists = false;
-      for (var i = 0; i < rows.length; i++) {
-        var firstCell = rows[i].querySelector('td');
-        if (firstCell && firstCell.textContent.trim() === data.date_utc) {
-          exists = true;
-          break;
-        }
-      }
-      if (!exists) {
-        var tr = document.createElement('tr');
-        var posCount = data.oos_strategies.filter(function (s) { return s.state === 'posicionado'; }).length;
-        var totalCount = data.oos_strategies.length;
-        var stratSummary = posCount === 0
-          ? totalCount + ' modelos (100% caixa)'
-          : totalCount + ' modelos (' + posCount + ' posicionado' + (posCount > 1 ? 's' : '') + ')';
-
-        var tdDate = document.createElement('td');
-        tdDate.setAttribute('data-label', 'Data (UTC)');
-        tdDate.className = 'mono asset-cell';
-        tdDate.textContent = data.date_utc;
-        tr.appendChild(tdDate);
-
-        var tdExp = document.createElement('td');
-        tdExp.setAttribute('data-label', 'Exposição');
-        tdExp.textContent = data.exposure_index + '% Favorável';
-        tr.appendChild(tdExp);
-
-        var tdStr = document.createElement('td');
-        tdStr.setAttribute('data-label', 'Esticamento');
-        tdStr.className = 'num';
-        tdStr.textContent = clampedStretch + ' / 100';
-        tr.appendChild(tdStr);
-
-        var tdStrat = document.createElement('td');
-        tdStrat.setAttribute('data-label', 'Estratégias OOS');
-        tdStrat.textContent = stratSummary;
-        tr.appendChild(tdStrat);
-
-        var tdHash = document.createElement('td');
-        tdHash.setAttribute('data-label', 'SHA-256');
-        tdHash.className = 'hash-cell';
-        var code = document.createElement('code');
-        code.textContent = data.meta.sha256;
-        tdHash.appendChild(code);
-        tr.appendChild(tdHash);
-
-        elHistoryBody.insertBefore(tr, elHistoryBody.firstChild);
-      }
+    var rows = elHistoryBody.querySelectorAll('tr');
+    for (var i = 0; i < rows.length; i++) {
+      var firstCell = rows[i].querySelector('td');
+      if (firstCell && firstCell.textContent.trim() === data.date_utc) return;
     }
 
-    if (elLensHistoryBody) {
-      var lRows = elLensHistoryBody.querySelectorAll('tr');
-      var lExists = false;
-      for (var j = 0; j < lRows.length; j++) {
-        var lCell = lRows[j].querySelector('td');
-        if (lCell && lCell.textContent.trim() === data.date_utc) {
-          lExists = true;
-          break;
-        }
-      }
-      if (!lExists) {
-        var ltr = document.createElement('tr');
-        var ltdDate = document.createElement('td');
-        ltdDate.setAttribute('data-label', 'Data (UTC)');
-        ltdDate.className = 'mono';
-        ltdDate.textContent = data.date_utc;
-        ltr.appendChild(ltdDate);
+    var tr = document.createElement('tr');
+    var posCount = data.oos_strategies.filter(function (s) { return s.state === 'posicionado'; }).length;
+    var totalCount = data.oos_strategies.length;
+    var stratSummary = posCount + '/' + totalCount + ' posicionados (' + (totalCount - posCount) + ' em caixa)';
 
-        var ltdStr = document.createElement('td');
-        ltdStr.setAttribute('data-label', 'Esticamento');
-        ltdStr.className = 'num';
-        ltdStr.textContent = clampedStretch + ' / 100';
-        ltr.appendChild(ltdStr);
+    var tdDate = document.createElement('td');
+    tdDate.className = 'mono asset-cell';
+    tdDate.textContent = data.date_utc;
+    tr.appendChild(tdDate);
 
-        var ltdExp = document.createElement('td');
-        ltdExp.setAttribute('data-label', 'Exposição');
-        ltdExp.textContent = data.exposure_index + '% Favorável';
-        ltr.appendChild(ltdExp);
+    var tdExp = document.createElement('td');
+    tdExp.textContent = data.exposure_index + '% Favorável';
+    tr.appendChild(tdExp);
 
-        elLensHistoryBody.insertBefore(ltr, elLensHistoryBody.firstChild);
-      }
-    }
+    var tdStr = document.createElement('td');
+    tdStr.className = 'num';
+    tdStr.textContent = clampedStretch + ' / 100';
+    tr.appendChild(tdStr);
+
+    var tdStrat = document.createElement('td');
+    tdStrat.textContent = stratSummary;
+    tr.appendChild(tdStrat);
+
+    var tdHash = document.createElement('td');
+    tdHash.className = 'hash-cell';
+    var code = document.createElement('code');
+    code.textContent = data.meta.sha256;
+    tdHash.appendChild(code);
+    tr.appendChild(tdHash);
+
+    elHistoryBody.insertBefore(tr, elHistoryBody.firstChild);
   }
 
   function renderData(data, sourceMode) {
     var clampedStretch = Math.max(0, Math.min(100, data.stretch_0_100));
     var stretchInfo = classifyStretch(clampedStretch);
+    var regimeInfo = classifyRegime(data.exposure_index);
     var brDate = formatDateBr(data.date_utc);
+    var totalModels = data.oos_strategies.length;
+    var posModels = data.oos_strategies.filter(function (s) { return s.state === 'posicionado'; }).length;
+    var cashModels = totalModels - posModels;
 
     currentValidData = data;
     currentHashOnly = data.meta && data.meta.sha256 ? data.meta.sha256 : '';
 
-    if (elDiaryStamp) elDiaryStamp.textContent = 'Verificado em: ' + brDate;
+    if (elDiaryStamp) elDiaryStamp.textContent = brDate;
     if (elOosStamp) elOosStamp.textContent = 'Verificado em: ' + brDate;
 
     elDate.textContent = data.date_utc;
-    elDateNote.textContent = 'Fechamento 1D UTC dentro da janela de 24h';
+    if (elAge) elAge.textContent = formatReadingAge(data.date_utc);
+
+    if (elRegime) elRegime.textContent = regimeInfo.label;
+    if (elRegimeNote) elRegimeNote.textContent = regimeInfo.note;
 
     elExposure.textContent = data.exposure_index + '% Favorável';
     elExposureNote.textContent = data.exposure_index === 0
@@ -494,21 +520,22 @@
     elStretchBar.className = 'stretch-bar ' + stretchInfo.cls;
     elStretchNote.textContent = stretchInfo.label;
 
+    if (elModelsPos) elModelsPos.textContent = posModels + ' / ' + totalModels + ' posicionados';
+    if (elModelsCash) elModelsCash.textContent = cashModels + ' / ' + totalModels + ' em caixa';
+
     if (elLensNumeroText) {
       elLensNumeroText.textContent =
-        'Leitura de ' + data.date_utc + ': esticamento em ' + clampedStretch + '/100 (' + stretchInfo.label + '). ' +
-        'O indicador compara o preço atual com os últimos 4 anos dentro do mesmo regime de longo prazo, sem indicar direção de curto prazo.';
+        'Leitura de ' + data.date_utc + ': esticamento em ' + clampedStretch + '/100 (' + stretchInfo.label + ').';
     }
 
     elSummary.textContent = data.daily_summary;
 
     var sha = currentHashOnly || 'não informado';
     var gateStatus = data.meta && data.meta.gatekeeper_status ? data.meta.gatekeeper_status : 'VALIDADO';
-    elFeedSha.textContent = sha + ' | Status: ' + gateStatus;
+    elFeedSha.textContent = sha + ' (' + gateStatus + ')';
 
     if (elBtnCopyHash) elBtnCopyHash.disabled = !currentHashOnly;
     if (elBtnDownloadCard) elBtnDownloadCard.disabled = false;
-    if (elDownloadHint) elDownloadHint.textContent = 'Gera PNG com data, leitura do dia, hash e fonte embutida.';
 
     if (sourceMode === 'live') {
       elStatusText.textContent = 'Feed atualizado';
@@ -517,75 +544,104 @@
       elWarning.textContent = '';
       appendLiveReadingToHistory(data);
     } else {
-      elStatusText.textContent = 'Snapshot em cache local';
+      elStatusText.textContent = 'Snapshot em cache';
       elBadge.className = 'badge badge-neutral';
       elWarning.textContent = 'Aviso: não foi possível consultar o feed remoto neste momento. Exibindo o snapshot válido mais recente (dentro de 24h) salvo localmente.';
       elWarning.classList.remove('hidden');
     }
 
     renderScorecard(data);
-    renderOosPanelsByAsset(data.oos_strategies);
+    renderAssetMatrix(data.oos_strategies);
   }
 
   function renderNeutralUnavailable(customMessage) {
     currentValidData = null;
     currentHashOnly = '';
 
-    if (elDiaryStamp) elDiaryStamp.textContent = 'Verificado em: indisponível';
+    if (elDiaryStamp) elDiaryStamp.textContent = 'indisponível';
     if (elOosStamp) elOosStamp.textContent = 'Verificado em: indisponível';
 
     elStatusText.textContent = 'Feed indisponível';
     elBadge.className = 'badge badge-neutral';
-    elWarning.textContent = customMessage || 'Leitura diária temporariamente indisponível. Nenhum dado defasado é exibido; tente atualizar em alguns minutos.';
+    elWarning.textContent = customMessage || 'Leitura diária temporariamente indisponível. Nenhum dado defasado acima de 24 horas é exibido.';
     elWarning.classList.remove('hidden');
 
     elDate.textContent = '--';
-    elDateNote.textContent = 'Aguardando leitura válida';
+    if (elAge) elAge.textContent = '--';
+    if (elRegime) elRegime.textContent = '--';
+    if (elRegimeNote) elRegimeNote.textContent = 'Indisponível no momento';
     elExposure.textContent = '--';
     elExposureNote.textContent = 'Indisponível no momento';
     elStretch.textContent = '--';
     elStretchBar.style.width = '0%';
     elStretchBar.className = 'stretch-bar';
     elStretchNote.textContent = 'Indisponível no momento';
+    if (elModelsPos) elModelsPos.textContent = '--';
+    if (elModelsCash) elModelsCash.textContent = 'Indisponível no momento';
 
     if (elLensNumeroText) {
       elLensNumeroText.textContent = 'Leitura indisponível no momento. Nenhum número defasado acima de 24 horas é exibido.';
     }
 
-    elSummary.textContent = 'O painel exibirá os dados assim que uma leitura dentro da janela de 24 horas estiver disponível.';
+    elSummary.textContent = 'O terminal exibirá os dados assim que uma leitura dentro da janela de 24 horas estiver disponível.';
     elFeedSha.textContent = '--';
     if (elBtnCopyHash) elBtnCopyHash.disabled = true;
     if (elBtnDownloadCard) elBtnDownloadCard.disabled = true;
-    if (elDownloadHint) elDownloadHint.textContent = 'Disponível quando a leitura estiver ativa dentro de 24h.';
 
-    if (elOosPanelsContainer) {
-      elOosPanelsContainer.innerHTML = '<div class="card oos-coin-panel"><p class="empty-cell">Leitura indisponível no momento.</p></div>';
+    if (elAssetMatrixBody) {
+      elAssetMatrixBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Leitura indisponível no momento.</td></tr>';
     }
-
+    groupStrategies([]);
+    renderDetailPanel();
     hideScorecard();
   }
 
-  function setupLenses() {
-    var buttons = document.querySelectorAll('.lens-btn');
-    var panels = {
-      numero: document.getElementById('lens-panel-numero'),
-      faixas: document.getElementById('lens-panel-faixas'),
-      historico: document.getElementById('lens-panel-historico')
+  function setupViewNavigation() {
+    var tabs = document.querySelectorAll('.nav-tab');
+    var views = {
+      leitura: document.getElementById('view-leitura'),
+      placar: document.getElementById('view-placar'),
+      metodologia: document.getElementById('view-metodologia'),
+      acesso: document.getElementById('view-acesso')
     };
 
+    function activateView(viewKey) {
+      tabs.forEach(function (t) {
+        var active = t.getAttribute('data-view') === viewKey;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      Object.keys(views).forEach(function (key) {
+        if (views[key]) views[key].classList.toggle('hidden', key !== viewKey);
+      });
+    }
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        activateView(tab.getAttribute('data-view'));
+      });
+    });
+
+    var brandTrigger = document.querySelector('[data-view-trigger="leitura"]');
+    if (brandTrigger) {
+      brandTrigger.addEventListener('click', function (e) {
+        e.preventDefault();
+        activateView('leitura');
+      });
+    }
+  }
+
+  function setupPairTabs() {
+    var buttons = document.querySelectorAll('.pair-tab');
     buttons.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var target = btn.getAttribute('data-lens');
+        selectedPair = btn.getAttribute('data-pair') === 'BTC' ? 'BTC' : 'USD';
         buttons.forEach(function (b) {
           var active = b === btn;
           b.classList.toggle('is-active', active);
           b.setAttribute('aria-selected', active ? 'true' : 'false');
         });
-        Object.keys(panels).forEach(function (key) {
-          if (panels[key]) {
-            panels[key].classList.toggle('hidden', key !== target);
-          }
-        });
+        renderDetailPanel();
       });
     });
   }
@@ -629,10 +685,11 @@
       ctx.font = 'bold 42px sans-serif';
       ctx.fillText('Leitura do Dia: ' + currentValidData.date_utc, 72, 160);
 
+      var posCount = currentValidData.oos_strategies.filter(function (s) { return s.state === 'posicionado'; }).length;
       var cards = [
         { label: 'EXPOSICAO TATICA', val: currentValidData.exposure_index + '% Favoravel', x: 72 },
         { label: 'ESTICAMENTO (0 A 100)', val: Math.max(0, Math.min(100, currentValidData.stretch_0_100)) + ' / 100', x: 432 },
-        { label: 'MODELOS OOS', val: currentValidData.oos_strategies.length + ' modelos', x: 792 }
+        { label: 'MODELOS POSICIONADOS', val: posCount + ' / ' + currentValidData.oos_strategies.length, x: 792 }
       ];
 
       cards.forEach(function (c) {
@@ -695,7 +752,8 @@
     }
   }
 
-  setupLenses();
+  setupViewNavigation();
+  setupPairTabs();
   setupCopyHash();
   setupDownloadCard();
 
