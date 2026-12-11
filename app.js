@@ -19,7 +19,7 @@
   var elStretchNote = document.getElementById('kpi-stretch-note');
   var elSummary = document.getElementById('daily-summary');
   var elFeedSha = document.getElementById('feed-sha');
-  var elTableBody = document.getElementById('oos-table-body');
+  var elOosPanelsContainer = document.getElementById('oos-panels-container');
   var elHistoryBody = document.getElementById('history-table-body');
   var elLensHistoryBody = document.getElementById('lens-history-body');
   var elLensNumeroText = document.getElementById('lens-numero-text');
@@ -105,6 +105,124 @@
     if (typeof val !== 'number' || !isFinite(val)) return '--';
     var d = typeof decimals === 'number' ? decimals : 2;
     return val.toFixed(d).replace('.', ',') + '%';
+  }
+
+  function pad2(num) {
+    return num < 10 ? '0' + num : String(num);
+  }
+
+  function renderOosPanelsByAsset(strategies) {
+    if (!elOosPanelsContainer) return;
+    elOosPanelsContainer.innerHTML = '';
+
+    if (!Array.isArray(strategies) || strategies.length === 0) {
+      var emptyCard = document.createElement('div');
+      emptyCard.className = 'card oos-coin-panel';
+      var emptyMsg = document.createElement('p');
+      emptyMsg.className = 'empty-cell';
+      emptyMsg.textContent = 'Nenhum modelo OOS elegível registrado nesta leitura.';
+      emptyCard.appendChild(emptyMsg);
+      elOosPanelsContainer.appendChild(emptyCard);
+      return;
+    }
+
+    var groups = {};
+    var order = [];
+    strategies.forEach(function (item) {
+      var assetKey = String(item.asset || 'OUTRO').trim().toUpperCase();
+      if (!groups[assetKey]) {
+        groups[assetKey] = [];
+        order.push(assetKey);
+      }
+      groups[assetKey].push(item);
+    });
+
+    order.forEach(function (assetKey) {
+      var list = groups[assetKey];
+      var posCount = list.filter(function (s) { return s.state === 'posicionado'; }).length;
+
+      var panel = document.createElement('article');
+      panel.className = 'card oos-coin-panel';
+
+      var header = document.createElement('div');
+      header.className = 'oos-coin-header';
+
+      var title = document.createElement('h3');
+      title.className = 'oos-coin-title';
+      title.textContent = assetKey + '/USD';
+      header.appendChild(title);
+
+      var badge = document.createElement('span');
+      badge.className = 'oos-coin-badge';
+      badge.textContent =
+        list.length + (list.length === 1 ? ' modelo' : ' modelos') +
+        ' · ' + (posCount === 0 ? '100% caixa' : posCount + ' posicionado' + (posCount > 1 ? 's' : ''));
+      header.appendChild(badge);
+
+      panel.appendChild(header);
+
+      var wrap = document.createElement('div');
+      wrap.className = 'table-wrap';
+
+      var table = document.createElement('table');
+      table.className = 'oos-table';
+
+      var thead = document.createElement('thead');
+      var headRow = document.createElement('tr');
+      ['Modelo', 'Sharpe OOS', 'MaxDD OOS (%)', 'Estado Atual', 'Custo/Lado'].forEach(function (colTitle, idx) {
+        var th = document.createElement('th');
+        if (idx === 1 || idx === 2 || idx === 4) th.className = 'num';
+        th.textContent = colTitle;
+        headRow.appendChild(th);
+      });
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+
+      var tbody = document.createElement('tbody');
+      list.forEach(function (item, idx) {
+        var tr = document.createElement('tr');
+        var isPos = item.state === 'posicionado';
+
+        var tdModel = document.createElement('td');
+        tdModel.className = 'strategy-cell';
+        tdModel.setAttribute('data-label', 'Modelo');
+        tdModel.textContent = 'Modelo ' + assetKey + '-' + pad2(idx + 1);
+        tr.appendChild(tdModel);
+
+        var tdSharpe = document.createElement('td');
+        tdSharpe.className = 'num';
+        tdSharpe.setAttribute('data-label', 'Sharpe OOS');
+        tdSharpe.textContent = typeof item.sharpe_oos === 'number' ? item.sharpe_oos.toFixed(2) : '--';
+        tr.appendChild(tdSharpe);
+
+        var tdDd = document.createElement('td');
+        tdDd.className = 'num';
+        tdDd.setAttribute('data-label', 'MaxDD OOS (%)');
+        tdDd.textContent = typeof item.max_dd_oos_pct === 'number' ? item.max_dd_oos_pct.toFixed(1) + '%' : '--';
+        tr.appendChild(tdDd);
+
+        var tdState = document.createElement('td');
+        tdState.setAttribute('data-label', 'Estado Atual');
+        var pill = document.createElement('span');
+        pill.className = 'state-pill ' + (isPos ? 'state-posicionado' : 'state-caixa');
+        pill.textContent = isPos ? 'Posicionado' : 'Caixa';
+        tdState.appendChild(pill);
+        tr.appendChild(tdState);
+
+        var tdFric = document.createElement('td');
+        tdFric.className = 'num';
+        tdFric.setAttribute('data-label', 'Custo/Lado');
+        tdFric.textContent = typeof item.friction_per_side_pct === 'number' ? item.friction_per_side_pct.toFixed(3) + '%' : '0.125%';
+        tr.appendChild(tdFric);
+
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      panel.appendChild(wrap);
+      elOosPanelsContainer.appendChild(panel);
+    });
   }
 
   function hideScorecard() {
@@ -379,14 +497,14 @@
     if (elLensNumeroText) {
       elLensNumeroText.textContent =
         'Leitura de ' + data.date_utc + ': esticamento em ' + clampedStretch + '/100 (' + stretchInfo.label + '). ' +
-        'O indicador compara o preço atual com os últimos 4 anos dentro do mesmo regime (abaixo ou acima da SMA200), sem indicar direção de curto prazo.';
+        'O indicador compara o preço atual com os últimos 4 anos dentro do mesmo regime de longo prazo, sem indicar direção de curto prazo.';
     }
 
     elSummary.textContent = data.daily_summary;
 
     var sha = currentHashOnly || 'não informado';
     var gateStatus = data.meta && data.meta.gatekeeper_status ? data.meta.gatekeeper_status : 'VALIDADO';
-    elFeedSha.textContent = sha + ' | Gatekeeper: ' + gateStatus;
+    elFeedSha.textContent = sha + ' | Status: ' + gateStatus;
 
     if (elBtnCopyHash) elBtnCopyHash.disabled = !currentHashOnly;
     if (elBtnDownloadCard) elBtnDownloadCard.disabled = false;
@@ -406,63 +524,7 @@
     }
 
     renderScorecard(data);
-
-    elTableBody.innerHTML = '';
-    if (data.oos_strategies.length === 0) {
-      var emptyRow = document.createElement('tr');
-      var emptyCell = document.createElement('td');
-      emptyCell.colSpan = 6;
-      emptyCell.className = 'empty-cell';
-      emptyCell.textContent = 'Nenhuma estratégia OOS elegível registrada nesta leitura.';
-      emptyRow.appendChild(emptyCell);
-      elTableBody.appendChild(emptyRow);
-      return;
-    }
-
-    data.oos_strategies.forEach(function (item) {
-      var tr = document.createElement('tr');
-      var isPos = item.state === 'posicionado';
-
-      var tdAsset = document.createElement('td');
-      tdAsset.className = 'asset-cell';
-      tdAsset.setAttribute('data-label', 'Ativo');
-      tdAsset.textContent = String(item.asset || '--');
-      tr.appendChild(tdAsset);
-
-      var tdStrat = document.createElement('td');
-      tdStrat.className = 'strategy-cell';
-      tdStrat.setAttribute('data-label', 'Estratégia');
-      tdStrat.textContent = String(item.strategy_id || '--');
-      tr.appendChild(tdStrat);
-
-      var tdSharpe = document.createElement('td');
-      tdSharpe.className = 'num';
-      tdSharpe.setAttribute('data-label', 'Sharpe OOS');
-      tdSharpe.textContent = typeof item.sharpe_oos === 'number' ? item.sharpe_oos.toFixed(2) : '--';
-      tr.appendChild(tdSharpe);
-
-      var tdDd = document.createElement('td');
-      tdDd.className = 'num';
-      tdDd.setAttribute('data-label', 'MaxDD OOS (%)');
-      tdDd.textContent = typeof item.max_dd_oos_pct === 'number' ? item.max_dd_oos_pct.toFixed(1) + '%' : '--';
-      tr.appendChild(tdDd);
-
-      var tdState = document.createElement('td');
-      tdState.setAttribute('data-label', 'Estado Atual');
-      var pill = document.createElement('span');
-      pill.className = 'state-pill ' + (isPos ? 'state-posicionado' : 'state-caixa');
-      pill.textContent = isPos ? 'Posicionado' : 'Caixa';
-      tdState.appendChild(pill);
-      tr.appendChild(tdState);
-
-      var tdFric = document.createElement('td');
-      tdFric.className = 'num';
-      tdFric.setAttribute('data-label', 'Custo/Lado');
-      tdFric.textContent = typeof item.friction_per_side_pct === 'number' ? item.friction_per_side_pct.toFixed(3) + '%' : '0.125%';
-      tr.appendChild(tdFric);
-
-      elTableBody.appendChild(tr);
-    });
+    renderOosPanelsByAsset(data.oos_strategies);
   }
 
   function renderNeutralUnavailable(customMessage) {
@@ -496,7 +558,9 @@
     if (elBtnDownloadCard) elBtnDownloadCard.disabled = true;
     if (elDownloadHint) elDownloadHint.textContent = 'Disponível quando a leitura estiver ativa dentro de 24h.';
 
-    elTableBody.innerHTML = '<tr><td colspan="6" class="empty-cell">Leitura indisponível no momento.</td></tr>';
+    if (elOosPanelsContainer) {
+      elOosPanelsContainer.innerHTML = '<div class="card oos-coin-panel"><p class="empty-cell">Leitura indisponível no momento.</p></div>';
+    }
 
     hideScorecard();
   }
@@ -568,7 +632,7 @@
       var cards = [
         { label: 'EXPOSICAO TATICA', val: currentValidData.exposure_index + '% Favoravel', x: 72 },
         { label: 'ESTICAMENTO (0 A 100)', val: Math.max(0, Math.min(100, currentValidData.stretch_0_100)) + ' / 100', x: 432 },
-        { label: 'MODELOS OOS', val: currentValidData.oos_strategies.length + ' estrategias', x: 792 }
+        { label: 'MODELOS OOS', val: currentValidData.oos_strategies.length + ' modelos', x: 792 }
       ];
 
       cards.forEach(function (c) {

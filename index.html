@@ -166,7 +166,7 @@
           <h1>Estatística fora da amostra para ler o regime do mercado cripto sem chute.</h1>
           <p class="lead">
             Modelos avaliados com corte rigoroso entre amostra histórica (70%) e validação cega (30%), execução em
-            <code>Open[t+1]</code> e desconto explícito de 0,125% por operação. Sem recomendação de compra ou venda, sem preço-alvo e sem stop.
+            <code>Open[t+1]</code> e desconto explícito de 0,125% por operação. Sem promessa de retorno e sem exposição de fórmulas proprietárias.
           </p>
 
           <div class="hero-actions">
@@ -180,38 +180,24 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 2: PAINEL OUT-OF-SAMPLE (OOS) -->
+    <!-- SEÇÃO 2: PAINEL OUT-OF-SAMPLE (OOS) POR MOEDA -->
     <section id="painel-oos" class="section section-alt">
       <div class="container">
         <div class="section-header section-header-row">
           <div>
             <h2>Painel de Estratégias Validadas (Out-of-Sample)</h2>
             <p class="section-desc">
-              Resultados medidos exclusivamente nos 30% finais fora da amostra (corte congelado da <code>MATRIZ_OOS_V2</code> em 22/10/2026), com execução na abertura da vela seguinte (<code>Open[t+1]</code>)
-              e custo friccional de 0,125% por lado. A coluna Estado Atual acompanha a leitura diária; Sharpe e MaxDD permanecem fixos no corte validado até nova revalidação documentada. Nenhum preço de entrada ou stop é divulgado.
+              Cada moeda conta com painel próprio reunindo os modelos aprovados nos 30% finais fora da amostra, com execução em <code>Open[t+1]</code>
+              e custo friccional de 0,125% por lado. Os indicadores de desempenho refletem a janela validada e a coluna Estado Atual acompanha a leitura diária.
             </p>
           </div>
           <span id="oos-verified-stamp" class="verified-stamp">Verificado em: aguardando</span>
         </div>
 
-        <div class="table-wrap">
-          <table class="oos-table">
-            <thead>
-              <tr>
-                <th>Ativo</th>
-                <th>Estratégia</th>
-                <th class="num">Sharpe OOS</th>
-                <th class="num">MaxDD OOS (%)</th>
-                <th>Estado Atual</th>
-                <th class="num">Custo/Lado</th>
-              </tr>
-            </thead>
-            <tbody id="oos-table-body">
-              <tr>
-                <td colspan="6" class="empty-cell">Carregando estratégias...</td>
-              </tr>
-            </tbody>
-          </table>
+        <div id="oos-panels-container" class="oos-panels-grid">
+          <div class="card oos-coin-panel">
+            <p class="empty-cell">Carregando painéis por moeda...</p>
+          </div>
         </div>
 
         <div class="section-cta">
@@ -366,8 +352,8 @@
 
         <h3 class="subsection-title">Comportamento em quedas e corte OOS validado (BTC)</h3>
         <p class="section-note">
-          Na série histórica do Bitcoin (<code>BASE_DADOS_BTC_1D</code>), o ativo registrou em 2026 queda acumulada de <strong>-46,0%</strong> e drawdown intra-anual de <strong>-55,6%</strong> até 08/12/2026 (em 2025, retorno de <strong>-6,3%</strong> e drawdown de <strong>-32,1%</strong>). Os anos de 2018 (-73,4%) e 2022 (-64,2%) pertencem aos 70% iniciais (In-Sample) e não são exibidos como prova OOS.
-          Já os indicadores dos modelos BTC abaixo refletem exclusivamente o corte congelado da <code>MATRIZ_OOS_V2</code> (<strong>09/08/2023 a 22/10/2026</strong>, com custo de 0,125% por lado), não sendo recalculados diariamente como série contínua até nova revalidação documentada.
+          Na série histórica diária do Bitcoin, o ativo registrou em 2026 queda acumulada de <strong>-46,0%</strong> e drawdown intra-anual de <strong>-55,6%</strong> até 08/12/2026 (em 2025, retorno de <strong>-6,3%</strong> e drawdown de <strong>-32,1%</strong>). Os anos de 2018 (-73,4%) e 2022 (-64,2%) pertencem aos 70% iniciais (In-Sample) e não são exibidos como prova OOS.
+          Os indicadores dos modelos abaixo refletem a janela fora da amostra validada de <strong>09/08/2023 a 22/10/2026</strong>, com custo de 0,125% por lado.
         </p>
 
         <div class="table-wrap">
@@ -378,7 +364,7 @@
                 <th>Janela</th>
                 <th class="num">MaxDD (%)</th>
                 <th class="num">Sharpe OOS</th>
-                <th>Observação</th>
+                <th>Perfil</th>
               </tr>
             </thead>
             <tbody>
@@ -387,49 +373,49 @@
                 <td data-label="Janela" class="mono">2026 (01/01 a 08/12)</td>
                 <td data-label="MaxDD (%)" class="num neg">55.6%</td>
                 <td data-label="Sharpe OOS" class="num">N/D</td>
-                <td data-label="Observação">Retorno -46,0% no período (BASE_DADOS_BTC_1D)</td>
+                <td data-label="Perfil">Retorno -46,0% no período de referência</td>
               </tr>
               <tr>
-                <td data-label="Modelo" class="strategy-cell">Y-LR30</td>
-                <td data-label="Janela" class="mono">OOS até 22/10/2026</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-01</td>
+                <td data-label="Janela" class="mono">OOS 09/08/2023 a 22/10/2026</td>
                 <td data-label="MaxDD (%)" class="num">17.9%</td>
                 <td data-label="Sharpe OOS" class="num pos">0.94</td>
-                <td data-label="Observação">Menor drawdown OOS no corte 22/10/2026; Regressão linear 30</td>
+                <td data-label="Perfil">Menor drawdown OOS entre os modelos BTC</td>
               </tr>
               <tr>
-                <td data-label="Modelo" class="strategy-cell">Z-K-CHOP14-100</td>
-                <td data-label="Janela" class="mono">OOS até 22/10/2026</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-03</td>
+                <td data-label="Janela" class="mono">OOS 09/08/2023 a 22/10/2026</td>
                 <td data-label="MaxDD (%)" class="num">21.0%</td>
                 <td data-label="Sharpe OOS" class="num pos">1.32</td>
-                <td data-label="Observação">Maior Sharpe OOS no corte 22/10/2026; Choppiness 14 + SMA100</td>
+                <td data-label="Perfil">Maior Sharpe OOS entre os modelos BTC</td>
               </tr>
               <tr>
-                <td data-label="Modelo" class="strategy-cell">Z-P-inside50-m20</td>
-                <td data-label="Janela" class="mono">OOS até 22/10/2026</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-02</td>
+                <td data-label="Janela" class="mono">OOS 09/08/2023 a 22/10/2026</td>
                 <td data-label="MaxDD (%)" class="num">22.3%</td>
                 <td data-label="Sharpe OOS" class="num pos">0.93</td>
-                <td data-label="Observação">Inside bar + SMA50 / SMA20</td>
+                <td data-label="Perfil">Estrutura de preço e rompimento</td>
               </tr>
               <tr>
-                <td data-label="Modelo" class="strategy-cell">OC-05</td>
-                <td data-label="Janela" class="mono">OOS até 22/10/2026</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-06</td>
+                <td data-label="Janela" class="mono">OOS 09/08/2023 a 22/10/2026</td>
                 <td data-label="MaxDD (%)" class="num">32.0%</td>
                 <td data-label="Sharpe OOS" class="num pos">0.89</td>
-                <td data-label="Observação">Módulo cíclico Mayer Multiple</td>
+                <td data-label="Perfil">Módulo cíclico de longo prazo</td>
               </tr>
               <tr>
-                <td data-label="Modelo" class="strategy-cell">X-ST7-2</td>
-                <td data-label="Janela" class="mono">OOS até 22/10/2026</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-05</td>
+                <td data-label="Janela" class="mono">OOS 09/08/2023 a 22/10/2026</td>
                 <td data-label="MaxDD (%)" class="num">39.6%</td>
                 <td data-label="Sharpe OOS" class="num pos">0.83</td>
-                <td data-label="Observação">Supertrend ATR7 x 2</td>
+                <td data-label="Perfil">Filtro direcional por volatilidade</td>
               </tr>
               <tr>
-                <td data-label="Modelo" class="strategy-cell">Z-K-MFIR30-60-40</td>
-                <td data-label="Janela" class="mono">OOS até 22/10/2026</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-04</td>
+                <td data-label="Janela" class="mono">OOS 09/08/2023 a 22/10/2026</td>
                 <td data-label="MaxDD (%)" class="num">53.4%</td>
                 <td data-label="Sharpe OOS" class="num pos">0.86</td>
-                <td data-label="Observação">MFI(30) regime 60/40</td>
+                <td data-label="Perfil">Fluxo de volume em regime</td>
               </tr>
             </tbody>
           </table>
@@ -437,24 +423,24 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 4: METODOLOGIA COMPLETA (ESTRUTURA ADAPTADA AO CAPIBAQUANT) -->
+    <!-- SEÇÃO 4: METODOLOGIA COMPLETA -->
     <section id="metodologia" class="section">
       <div class="container">
         <div class="section-header section-header-row">
           <div>
             <h2>Metodologia Auditável do CapibaQuant</h2>
             <p class="section-desc">
-              Documentação completa de coleta, indicadores próprios, ponderação, bandas de regime, placar público e limites declarados do modelo.
+              Documentação de coleta, validação fora da amostra, ponderação, bandas de regime, placar público e limites declarados do modelo.
             </p>
           </div>
-          <span class="verified-stamp">Última revisão: 10/12/2026</span>
+          <span class="verified-stamp">Última revisão: 11/12/2026</span>
         </div>
 
         <!-- 4.1 Selos numéricos no topo -->
         <div class="method-stamps" aria-label="Selos numéricos do método">
           <div class="stamp-item">
-            <strong class="mono">15</strong>
-            <span>modelos validados</span>
+            <strong class="mono">OOS</strong>
+            <span>painel por moeda</span>
           </div>
           <div class="stamp-item">
             <strong class="mono">70% / 30%</strong>
@@ -485,7 +471,7 @@
           <article class="card method-card">
             <span class="method-step">PASSO 02</span>
             <h3>Indicadores</h3>
-            <p>Cálculo determinístico dos indicadores próprios de tendência, momentum, fluxo de volume, volatilidade e regime.</p>
+            <p>Cálculo determinístico de modelos proprietários de tendência, momentum, fluxo de volume, volatilidade e regime.</p>
           </article>
           <article class="card method-card">
             <span class="method-step">PASSO 03</span>
@@ -500,7 +486,7 @@
           <article class="card method-card">
             <span class="method-step">PASSO 05</span>
             <h3>Publicação com hash</h3>
-            <p>Trava Gatekeeper de 24h, geração do payload JSON público e cálculo do hash SHA-256 verificável.</p>
+            <p>Trava de frescor de 24h, geração do payload JSON público e cálculo do hash SHA-256 verificável.</p>
           </article>
         </div>
 
@@ -514,15 +500,12 @@
           </p>
         </div>
 
-        <!-- 4.4 Indicadores próprios e explicação em linguagem simples -->
-        <h3 class="subsection-title">3. Indicadores próprios validados fora da amostra</h3>
+        <!-- 4.4 Modelos proprietários validados fora da amostra -->
+        <h3 class="subsection-title">3. Modelos proprietários validados fora da amostra</h3>
         <div class="card method-detail-card">
           <p>
-            Os indicadores do CapibaQuant são <strong>construções próprias desenvolvidas pela equipe e validadas fora da amostra (70%/30%)</strong>, e não leituras genéricas de prateleira como RSI, MACD ou Bandas de Bollinger em configuração padrão.
-            Novos indicadores próprios passam continuamente pelo mesmo crivo estatístico antes de entrar em produção.
-          </p>
-          <p>
-            Na tabela abaixo estão os 15 modelos ativos no feed público conforme o corte validado da <code>MATRIZ_OOS_V2</code> até <code>22/10/2026</code> (custo de 0,125% por lado, execução em <code>Open[t+1]</code>). Essas métricas permanecem congeladas no corte de validação até nova revalidação documentada na planilha, não constituindo série diária recalculada entre leituras. A taxa de acerto individual por indicador aguarda apuração segregada na planilha; a taxa agregada do consenso é publicada ao vivo no <a href="#placar-previsoes">Placar do Registro de Previsões</a> quando o feed está ativo.
+            Os modelos do CapibaQuant são <strong>construções proprietárias validadas fora da amostra (70%/30%)</strong>, sem divulgação de parâmetros internos ou regras de calibração.
+            A tabela abaixo reúne uma amostra de referência das famílias de atuação validadas na janela até <code>22/10/2026</code> (custo de 0,125% por lado, execução em <code>Open[t+1]</code>). A taxa agregada do consenso é exibida ao vivo no <a href="#placar-previsoes">Placar do Registro de Previsões</a>.
           </p>
         </div>
 
@@ -531,9 +514,9 @@
             <thead>
               <tr>
                 <th>Ativo</th>
-                <th>Indicador Próprio</th>
-                <th>Explicação em uma linha</th>
-                <th>Taxa de Acerto OOS (Amostra / Período)</th>
+                <th>Modelo</th>
+                <th>Família de Leitura</th>
+                <th>Amostra e Janela OOS</th>
                 <th class="num">Sharpe OOS</th>
                 <th class="num">MaxDD OOS (%)</th>
               </tr>
@@ -541,121 +524,121 @@
             <tbody>
               <tr>
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
-                <td data-label="Indicador" class="strategy-cell">Y-LR30</td>
-                <td data-label="Explicação">Inclinação de regressão linear de 30 dias para identificar tendência sustentada de alta.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (49 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-01</td>
+                <td data-label="Família">Tendência linear</td>
+                <td data-label="Amostra OOS">49 trades (09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.94</td>
                 <td data-label="MaxDD OOS (%)" class="num">17.9%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
-                <td data-label="Indicador" class="strategy-cell">Z-P-inside50-m20</td>
-                <td data-label="Explicação">Rompimento da máxima de inside bar acima da SMA50 com saída abaixo da SMA20.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (17 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-02</td>
+                <td data-label="Família">Estrutura de preço e rompimento</td>
+                <td data-label="Amostra OOS">17 trades (09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.93</td>
                 <td data-label="MaxDD OOS (%)" class="num">22.3%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
-                <td data-label="Indicador" class="strategy-cell">Z-K-CHOP14-100</td>
-                <td data-label="Explicação">Captura saída de lateralização (Choppiness 14 baixo) com preço acima da SMA100.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (17 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-03</td>
+                <td data-label="Família">Saída de lateralidade e tendência</td>
+                <td data-label="Amostra OOS">17 trades (09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">1.32</td>
                 <td data-label="MaxDD OOS (%)" class="num">21.0%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
-                <td data-label="Indicador" class="strategy-cell">Z-K-MFIR30-60-40</td>
-                <td data-label="Explicação">Fluxo de dinheiro ponderado por volume (MFI 30) operando em regime assimétrico 60/40.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (8 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-04</td>
+                <td data-label="Família">Fluxo de volume em regime</td>
+                <td data-label="Amostra OOS">8 trades (09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.86</td>
                 <td data-label="MaxDD OOS (%)" class="num">53.4%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
-                <td data-label="Indicador" class="strategy-cell">X-ST7-2</td>
-                <td data-label="Explicação">Filtro direcional por volatilidade (Supertrend com ATR de 7 dias e fator 2).</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (25 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-05</td>
+                <td data-label="Família">Filtro direcional por volatilidade</td>
+                <td data-label="Amostra OOS">25 trades (09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.83</td>
                 <td data-label="MaxDD OOS (%)" class="num">39.6%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">BTC/USD</td>
-                <td data-label="Indicador" class="strategy-cell">OC-05</td>
-                <td data-label="Explicação">Módulo cíclico de distância da SMA200 (Mayer Multiple entre 1,0 e 2,4) para evitar extremos.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (15 trades OOS; janela 09/08/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BTC-06</td>
+                <td data-label="Família">Módulo cíclico de longo prazo</td>
+                <td data-label="Amostra OOS">15 trades (09/08/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.89</td>
                 <td data-label="MaxDD OOS (%)" class="num">32.0%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
-                <td data-label="Indicador" class="strategy-cell">Z-K-MFIR10-55-45</td>
-                <td data-label="Explicação">Fluxo de dinheiro de curto prazo (MFI 10) em regime de transição 55/45.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (39 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo ETH-01</td>
+                <td data-label="Família">Fluxo de volume de curto prazo</td>
+                <td data-label="Amostra OOS">39 trades (08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.59</td>
                 <td data-label="MaxDD OOS (%)" class="num">48.2%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
-                <td data-label="Indicador" class="strategy-cell">Z-ST10-2.5</td>
-                <td data-label="Explicação">Seguidor de tendência por volatilidade (Supertrend ATR 10 x 2,5) adaptado a ETH.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (16 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo ETH-02</td>
+                <td data-label="Família">Seguidor de volatilidade</td>
+                <td data-label="Amostra OOS">16 trades (08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.55</td>
                 <td data-label="MaxDD OOS (%)" class="num">58.6%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
-                <td data-label="Indicador" class="strategy-cell">Z-MACD24-50-5</td>
-                <td data-label="Explicação">Aceleração de momentum via histograma paramétrico (24, 50, 5) em velas 1D.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (36 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo ETH-03</td>
+                <td data-label="Família">Aceleração de momentum</td>
+                <td data-label="Amostra OOS">36 trades (08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.70</td>
                 <td data-label="MaxDD OOS (%)" class="num">48.6%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
-                <td data-label="Indicador" class="strategy-cell">Z-K-FI34</td>
-                <td data-label="Explicação">Índice de Força de 34 dias combinando variação de preço e volume negociado.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (31 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo ETH-04</td>
+                <td data-label="Família">Força direcional com volume</td>
+                <td data-label="Amostra OOS">31 trades (08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.91</td>
                 <td data-label="MaxDD OOS (%)" class="num">53.5%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">ETH/USD</td>
-                <td data-label="Indicador" class="strategy-cell">R3-SHM-20-1.5-200</td>
-                <td data-label="Explicação">Filtro de retorno ajustado ao risco em janela móvel de 20 dias (&gt;= 1,5) acima da SMA200.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (18 trades OOS; janela 08/11/2023 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo ETH-05</td>
+                <td data-label="Família">Retorno ajustado ao risco</td>
+                <td data-label="Amostra OOS">18 trades (08/11/2023 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.58</td>
                 <td data-label="MaxDD OOS (%)" class="num">40.4%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">BNB/USD</td>
-                <td data-label="Indicador" class="strategy-cell">X-EMAX8-30</td>
-                <td data-label="Explicação">Cruzamento paramétrico de média exponencial rápida (8 dias) sobre média intermediária (30 dias).</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (12 trades OOS; janela 11/10/2024 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BNB-01</td>
+                <td data-label="Família">Médias direcionais</td>
+                <td data-label="Amostra OOS">12 trades (11/10/2024 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.83</td>
                 <td data-label="MaxDD OOS (%)" class="num">32.7%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">BNB/USD</td>
-                <td data-label="Indicador" class="strategy-cell">R3-ULCER-14-5-50</td>
-                <td data-label="Explicação">Trava de estresse de queda (Ulcer Index 14 &lt; 5%) com ROC positivo acima da SMA50.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (36 trades OOS; janela 11/10/2024 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BNB-02</td>
+                <td data-label="Família">Trava de estresse de queda</td>
+                <td data-label="Amostra OOS">36 trades (11/10/2024 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.56</td>
                 <td data-label="MaxDD OOS (%)" class="num">37.9%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">BNB/USD</td>
-                <td data-label="Indicador" class="strategy-cell">R3-ERK-14-0.45-50</td>
-                <td data-label="Explicação">Índice de eficiência direcional de Kaufman (14 dias &gt;= 0,45) acima da SMA50.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (11 trades OOS; janela 11/10/2024 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo BNB-03</td>
+                <td data-label="Família">Eficiência direcional</td>
+                <td data-label="Amostra OOS">11 trades (11/10/2024 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num">0.54</td>
                 <td data-label="MaxDD OOS (%)" class="num">25.1%</td>
               </tr>
               <tr>
                 <td data-label="Ativo" class="asset-cell">XRP/USD</td>
-                <td data-label="Indicador" class="strategy-cell">Z-K-SRSI21-21</td>
-                <td data-label="Explicação">Oscilador estocástico sobre o RSI (21/21) em regime assimétrico 60/40.</td>
-                <td data-label="Taxa de Acerto OOS">Pendente por indicador (23 trades OOS; janela 12/08/2024 a 22/10/2026)</td>
+                <td data-label="Modelo" class="strategy-cell">Modelo XRP-01</td>
+                <td data-label="Família">Oscilador de força em regime</td>
+                <td data-label="Amostra OOS">23 trades (12/08/2024 a 22/10/2026)</td>
                 <td data-label="Sharpe OOS" class="num pos">0.88</td>
                 <td data-label="MaxDD OOS (%)" class="num">58.5%</td>
               </tr>
@@ -672,7 +655,7 @@
               O Índice de Exposição Tática agrega os modelos do consenso usando pesos baseados no <strong>Sharpe móvel de três anos (1.095 dias)</strong> de cada componente, com piso amostral mínimo de trades e controle de redundância por correlação.
             </p>
             <p>
-              <strong>Não há reponderação diária oportunista:</strong> o sistema não troca pesos todo dia atrás do indicador que acertou ontem, evitando perseguição de ruído e sobreajuste de curto prazo.
+              <strong>Não há reponderação diária oportunista:</strong> o sistema não troca pesos todo dia atrás do modelo que acertou ontem, evitando perseguição de ruído e sobreajuste de curto prazo.
             </p>
           </article>
 
@@ -680,7 +663,7 @@
             <span class="method-step">5. BANDA DE CONFIANÇA</span>
             <h3>Faixa histórica por regime (não número único)</h3>
             <p>
-              Em vez de publicar um preço-alvo único ou uma projeção pontual, o CapibaQuant enquadra o mercado por <strong>faixas históricas de regime</strong> no Termômetro de Esticamento (0 a 100), comparando o fechamento atual com os últimos 4 anos apenas em dias do mesmo regime (abaixo ou acima da média de 200 dias).
+              Em vez de publicar uma projeção pontual, o CapibaQuant enquadra o mercado por <strong>faixas históricas de regime</strong> no Termômetro de Esticamento (0 a 100), comparando o fechamento atual com os últimos 4 anos apenas em dias do mesmo regime de longo prazo.
             </p>
             <p>
               As faixas separam zona descontada (&lt; 30), zona intermediária (30 a 70) e zona esticada (&gt; 70).
@@ -692,13 +675,13 @@
         <h3 class="subsection-title">6. Placar público e registro de previsões</h3>
         <div class="card method-detail-card">
           <p>
-            Cada leitura publicada no fechamento <code>1D UTC</code> é gravada na aba <code>REGISTRO_PREVISOES</code> com horizonte fixo de <strong>7 dias corridos</strong>: entrada simulada em <code>Open[t+1]</code>, saída em <code>Close[t+7]</code> e desconto de <strong>0,25% por operação completa</strong> (0,125% por lado).
+            Cada leitura publicada no fechamento <code>1D UTC</code> é gravada no registro auditável com horizonte fixo de <strong>7 dias corridos</strong>: entrada simulada em <code>Open[t+1]</code>, saída em <code>Close[t+7]</code> e desconto de <strong>0,25% por operação completa</strong> (0,125% por lado).
           </p>
           <p>
             Leituras com Índice de Exposição Tática maior ou igual a <strong>50%</strong> contam como chamada direcional (<code>ALTA</code>) e são liquidadas como <code>ACERTO</code> (retorno líquido positivo) ou <code>ERRO</code> (retorno líquido menor ou igual a zero) quando o fechamento de <code>t+7</code> é confirmado. Dias com exposição abaixo de 50% são registrados como <code>NEUTRO</code> e ficam fora do numerador e do denominador da taxa de acerto.
           </p>
           <p class="scorecard-status">
-            <strong>Exibição no site:</strong> o placar ao vivo é lido diretamente do bloco <code>prediction_track_record</code> do feed público e fica oculto automaticamente sempre que o feed ultrapassa a trava máxima de 24 horas.
+            <strong>Exibição no site:</strong> o placar ao vivo é atualizado automaticamente a partir do feed público e fica oculto sempre que o feed ultrapassa a trava máxima de 24 horas.
           </p>
         </div>
 
@@ -710,7 +693,7 @@
             <li><strong>Não prevê choques nem cisnes negros:</strong> falhas de corretoras, eventos geopolíticos ou liquidações abruptas só afetam o modelo após o fechamento da vela diária.</li>
             <li><strong>A taxa de acerto varia por regime:</strong> períodos de lateralização prolongada reduzem o desempenho de modelos seguidores de tendência em relação a períodos direcionais.</li>
             <li><strong>Taxa passada não garante taxa futura:</strong> validação fora da amostra reduz o risco de sobreajuste, mas não elimina drawdowns nem garante retorno positivo futuro.</li>
-            <li><strong>Sem preço-alvo, entrada ou stop:</strong> nenhuma leitura constitui recomendação operacional individualizada.</li>
+            <li><strong>Sem promessa de resultado:</strong> leituras estatísticas não eliminam o risco de mercado.</li>
           </ul>
         </div>
 
@@ -721,7 +704,7 @@
             O uso das leituras deste painel segue integralmente os avisos regulatórios das <strong>Resoluções CVM nº 19/2021 e nº 20/2021</strong> e as diretrizes de privacidade da <strong>LGPD (Lei nº 13.709/2018)</strong> detalhados na <a href="#legal">seção legal abaixo</a>.
           </p>
           <p>
-            <strong>Última revisão metodológica: 10/12/2026.</strong> Compromisso de transparência: qualquer alteração material nas regras de cálculo, fontes, horizonte de validação ou ponderação será datada publicamente no histórico de revisões antes de entrar em produção.
+            <strong>Última revisão metodológica: 11/12/2026.</strong> Compromisso de transparência: qualquer alteração material nas regras de cálculo, fontes, horizonte de validação ou ponderação será datada publicamente antes de entrar em produção.
           </p>
         </div>
       </div>
@@ -758,7 +741,7 @@
               <li><strong>Hash SHA-256:</strong> assinatura determinística calculada sobre o payload canônico de cada leitura.</li>
               <li><strong>Histórico aberto:</strong> leituras datadas mantidas em arquivo público para conferência independente.</li>
               <li><strong>Regra dura de 24h:</strong> se a leitura ultrapassar 24 horas sem atualização válida, o painel oculta os números e o placar.</li>
-              <li><strong>Metodologia explícita:</strong> corte 70%/30%, custo de 0,125% por lado e zero preço-alvo ou stop publicado.</li>
+              <li><strong>Metodologia explícita:</strong> corte 70%/30%, custo de 0,125% por lado e registro integral de acertos e erros.</li>
             </ul>
           </article>
         </div>
@@ -771,8 +754,7 @@
         <div class="section-header">
           <h2>Planos: Pré-Reserva do Piloto 2027</h2>
           <p class="section-desc">
-            Preço de referência de <strong>R$ 50/mês</strong> (não validado comercialmente; sem cobrança e sem checkout ativo nesta fase).
-            Quando o piloto abrir em 2027, o pagamento será via <strong>Pix ou cartão de crédito</strong>. O diferencial do CapibaQuant está na validação fora da amostra (70%/30%) com custo explícito de 0,125% por lado e auditabilidade por hash SHA-256.
+            Sem cobrança e sem checkout ativo nesta fase de pré-reserva. Quando o piloto abrir em 2027, o pagamento será via <strong>Pix ou cartão de crédito</strong>. O diferencial do CapibaQuant está na validação fora da amostra (70%/30%) com custo explícito de 0,125% por lado e auditabilidade por hash SHA-256.
           </p>
         </div>
 
@@ -782,15 +764,15 @@
               <span class="plan-tag">Pré-reserva · Piloto 2027</span>
               <h3>Essencial (Mensal)</h3>
               <p class="plan-price">
-                <span class="price-ref">R$ 50</span><span class="price-unit">/mês (referência não validada)</span>
+                <span class="price-ref">R$ 50</span><span class="price-unit">/mês (referência piloto)</span>
               </p>
-              <p class="plan-sub">Sem checkout ativo agora · Pagamento futuro via Pix ou cartão</p>
+              <p class="plan-sub">Leitura de estado por moeda (Posicionado ou Caixa) · Pagamento futuro via Pix ou cartão</p>
             </div>
             <ul class="plan-features">
-              <li class="feat-yes"><strong>Incluído:</strong> Relatórios semanais de mercado</li>
-              <li class="feat-yes"><strong>Incluído:</strong> Radar de métricas on-chain e ciclos</li>
-              <li class="feat-no"><strong>Não incluído:</strong> Alertas em tempo real</li>
-              <li class="feat-no"><strong>Não incluído:</strong> Teses aprofundadas de Altcoins</li>
+              <li class="feat-yes"><strong>Incluído:</strong> Leitura diária de regime por moeda (Posicionado ou Caixa)</li>
+              <li class="feat-yes"><strong>Incluído:</strong> Painéis OOS auditáveis com hash SHA-256</li>
+              <li class="feat-no"><strong>Não incluído:</strong> Nível de gatilho de entrada e saída de cada modelo</li>
+              <li class="feat-no"><strong>Não incluído:</strong> Leitura dupla /USD e /BTC por altcoin</li>
             </ul>
             <a class="btn btn-secondary btn-block" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
               Entrar na lista de espera (Essencial)
@@ -800,17 +782,17 @@
           <article class="card plan-card plan-featured">
             <div class="plan-head">
               <span class="plan-tag plan-tag-featured">Plano completo · Pré-reserva 2027</span>
-              <h3>Pro (Anual)</h3>
+              <h3>Pro (Avançado)</h3>
               <p class="plan-price">
-                <span class="price-ref">Base ref.: R$ 50</span><span class="price-unit">/mês no anual (não validado)</span>
+                <span class="price-ref">Plano superior</span><span class="price-unit">valor do piloto a definir</span>
               </p>
-              <p class="plan-sub">Sem checkout ativo agora · Pagamento futuro via Pix ou cartão</p>
+              <p class="plan-sub">Estado e nível de gatilho de cada modelo · Pagamento futuro via Pix ou cartão</p>
             </div>
             <ul class="plan-features">
-              <li class="feat-yes"><strong>Incluído:</strong> Relatórios semanais de mercado</li>
-              <li class="feat-yes"><strong>Incluído:</strong> Radar de métricas on-chain e ciclos</li>
-              <li class="feat-yes"><strong>Incluído:</strong> Alertas em tempo real</li>
-              <li class="feat-yes"><strong>Incluído:</strong> Teses aprofundadas de Altcoins</li>
+              <li class="feat-yes"><strong>Incluído:</strong> Tudo do plano Essencial</li>
+              <li class="feat-yes"><strong>Incluído:</strong> Estado e nível de gatilho de entrada e saída de cada modelo (leitura estatística do modelo, sem ordem operacional)</li>
+              <li class="feat-yes"><strong>Incluído:</strong> Leitura dupla /USD e /BTC por altcoin (em desenvolvimento para o piloto)</li>
+              <li class="feat-yes"><strong>Em desenvolvimento:</strong> Alertas automáticos de mudança de regime e relatórios periódicos</li>
             </ul>
             <a class="btn btn-primary btn-block" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
               Entrar na lista de espera (Pro)
@@ -824,30 +806,35 @@
             <thead>
               <tr>
                 <th>Recurso</th>
-                <th>Essencial (Mensal)</th>
-                <th>Pro (Anual)</th>
+                <th>Essencial (R$ 50/mês)</th>
+                <th>Pro (Avançado)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td data-label="Recurso" class="asset-cell">Relatórios semanais de mercado</td>
+                <td data-label="Recurso" class="asset-cell">Leitura diária de regime por moeda (Posicionado ou Caixa)</td>
                 <td data-label="Essencial"><span class="cmp-yes">✓ Incluído</span></td>
                 <td data-label="Pro"><span class="cmp-yes">✓ Incluído</span></td>
               </tr>
               <tr>
-                <td data-label="Recurso" class="asset-cell">Radar de métricas on-chain e ciclos</td>
+                <td data-label="Recurso" class="asset-cell">Painéis OOS auditáveis com hash SHA-256</td>
                 <td data-label="Essencial"><span class="cmp-yes">✓ Incluído</span></td>
                 <td data-label="Pro"><span class="cmp-yes">✓ Incluído</span></td>
               </tr>
               <tr>
-                <td data-label="Recurso" class="asset-cell">Alertas em tempo real</td>
+                <td data-label="Recurso" class="asset-cell">Estado e nível de gatilho de entrada e saída de cada modelo (estatístico)</td>
                 <td data-label="Essencial"><span class="cmp-no">× Não incluído</span></td>
                 <td data-label="Pro"><span class="cmp-yes">✓ Incluído</span></td>
               </tr>
               <tr>
-                <td data-label="Recurso" class="asset-cell">Teses aprofundadas de Altcoins</td>
+                <td data-label="Recurso" class="asset-cell">Leitura dupla /USD e /BTC por altcoin (altcoin vs. BTC vs. caixa)</td>
                 <td data-label="Essencial"><span class="cmp-no">× Não incluído</span></td>
-                <td data-label="Pro"><span class="cmp-yes">✓ Incluído</span></td>
+                <td data-label="Pro"><span class="cmp-yes">Em desenvolvimento</span></td>
+              </tr>
+              <tr>
+                <td data-label="Recurso" class="asset-cell">Alertas automáticos e relatórios periódicos</td>
+                <td data-label="Essencial"><span class="cmp-no">× Não incluído</span></td>
+                <td data-label="Pro"><span class="cmp-yes">Em desenvolvimento</span></td>
               </tr>
               <tr>
                 <td data-label="Recurso" class="asset-cell">Cobrança atual</td>
@@ -874,10 +861,10 @@
 
         <div class="faq-list">
           <details class="card faq-item" open>
-            <summary>O CapibaQuant envia sinal de compra, venda, preço de entrada ou stop?</summary>
+            <summary>Qual a diferença entre o painel público, o plano Essencial e o plano Pro?</summary>
             <p>
-              Não. O CapibaQuant publica exclusivamente leituras estatísticas agregadas (índice de exposição, esticamento e estado
-              observacional <code>Posicionado</code> ou <code>Caixa</code> dos modelos OOS). Nenhum preço de entrada, alvo ou stop é divulgado.
+              O painel público exibe o observatório estatístico agregado (exposição, esticamento e estado <code>Posicionado</code> ou <code>Caixa</code> dos modelos).
+              O plano Essencial (R$ 50/mês) aponta o estado de regime por moeda (Posicionado ou Caixa), enquanto o plano Pro acrescenta o estado e o nível de gatilho de entrada e saída de cada modelo (informação estatística do comportamento do modelo, nunca ordem operacional), além da leitura dupla <code>/USD</code> e <code>/BTC</code> em desenvolvimento para o piloto.
             </p>
           </details>
 
@@ -903,14 +890,14 @@
             <summary>Por que o painel exibe "Feed indisponível" quando passa de 24 horas?</summary>
             <p>
               Por regra de integridade operacional: o sistema nunca exibe números defasados acima de 24 horas. Se o fechamento 1D UTC ainda
-              não foi validado ou houve atraso na publicação, o painel oculta os KPIs, a tabela e o placar do registro de previsões até a próxima leitura válida.
+              não foi validado ou houve atraso na publicação, o painel oculta os KPIs, os painéis por moeda e o placar do registro de previsões até a próxima leitura válida.
             </p>
           </details>
 
           <details class="card faq-item">
             <summary>Como funciona a pré-reserva e o pagamento no piloto 2027?</summary>
             <p>
-              Não há cobrança nem checkout aberto neste momento. O preço de R$ 50/mês é uma referência ainda não validada comercialmente para o piloto 2027.
+              Não há cobrança nem checkout aberto neste momento. O plano Essencial tem referência de R$ 50/mês e o plano Pro terá valor superior definido na abertura do piloto 2027.
               Quando abrir, o pagamento será por Pix ou cartão de crédito (não aceitamos pagamento em cripto).
             </p>
           </details>
@@ -933,7 +920,7 @@
           <p>
             <strong>Aviso Metodológico e de Não-Recomendação (Resoluções CVM nº 19/2021 e nº 20/2021):</strong>
             O CapibaQuant é um observatório estatístico de caráter exclusivamente informativo e educacional.
-            Nenhuma informação publicada neste site constitui oferta, solicitação, consultoria de valores mobiliários,
+            Nenhuma informação publicada neste painel público constitui oferta, solicitação, consultoria de valores mobiliários,
             gestão de recursos ou recomendação individualizada de compra, venda ou manutenção de criptoativos.
             Rentabilidade passada e simulações históricas não garantem resultados futuros.
           </p>
@@ -951,7 +938,7 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p>CapibaQuant · Projeto BF-002 · Uso exclusivamente informativo e estatístico.</p>
+      <p>CapibaQuant · Uso exclusivamente informativo e estatístico.</p>
       <p class="footer-note">Sem cookies de rastreamento · Feed estático verificável por SHA-256</p>
     </div>
   </footer>
