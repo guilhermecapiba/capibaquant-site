@@ -124,17 +124,10 @@
                     </tr>
                   </thead>
                   <tbody id="lens-history-body">
-                    <tr>
-                      <td data-label="Data (UTC)" class="mono">2026-12-08</td>
-                      <td data-label="Esticamento" class="num">26 / 100</td>
-                      <td data-label="Exposição">0% Favorável</td>
-                    </tr>
-                    <tr>
-                      <td data-label="Data (UTC)" class="mono">2026-12-04</td>
-                      <td data-label="Esticamento" class="num">12 / 100</td>
-                      <td data-label="Exposição">0% Favorável</td>
-                    </tr>
-                  </tbody>
+                <tr>
+                  <td colspan="3" class="empty-cell">Aguardando leitura válida do feed oficial. Leituras defasadas acima de 24 horas não são exibidas.</td>
+                </tr>
+              </tbody>
                 </table>
               </div>
             </div>
@@ -215,10 +208,11 @@
       <div class="container">
         <div class="section-header section-header-row">
           <div>
-            <h2>Placar Público do Registro de Previsões</h2>
+            <h2>Placar Auditado de Histórico (Somente BTC, horizonte 7d, fechamento 1D UTC)</h2>
             <p class="section-desc">
               Confronto contínuo entre cada leitura diária publicada e o resultado líquido após o horizonte fixo de validação. Todos os acertos e erros permanecem publicados, sem edição retroativa.
             </p>
+            <p class="scorecard-method-meta">Nota metodológica: placar somente de BTC, horizonte de 7 dias, fechamento 1D UTC, somente compra 1x spot, custo simulado de 0,125% por lado. As chamadas diárias usam janelas de 7 dias que se sobrepõem; a expectativa por chamada não se soma nem se compõe em retorno de carteira, e a amostra efetiva independente é menor que o total de chamadas liquidadas.</p>
           </div>
           <span id="scorecard-verified-stamp" class="verified-stamp">Verificado em: aguardando</span>
         </div>
@@ -333,21 +327,10 @@
               </tr>
             </thead>
             <tbody id="history-table-body">
-              <tr>
-                <td data-label="Data (UTC)" class="mono asset-cell">2026-12-08</td>
-                <td data-label="Exposição">0% Favorável</td>
-                <td data-label="Esticamento" class="num">26 / 100</td>
-                <td data-label="Estratégias OOS">15 modelos (100% caixa)</td>
-                <td data-label="SHA-256" class="hash-cell"><code>cf47b29875ad97f9acacef4e76ff0c73c25f8fa19076dd85504a949995779281</code></td>
-              </tr>
-              <tr>
-                <td data-label="Data (UTC)" class="mono asset-cell">2026-12-04</td>
-                <td data-label="Exposição">0% Favorável</td>
-                <td data-label="Esticamento" class="num">12 / 100</td>
-                <td data-label="Estratégias OOS">3 modelos (100% caixa)</td>
-                <td data-label="SHA-256" class="hash-cell"><code>15f20ad41c4cfd70f095508022542460d4233ac30fa3fc5f0da2f38115d277f5</code></td>
-              </tr>
-            </tbody>
+                <tr>
+                  <td colspan="5" class="empty-cell">Aguardando leitura válida do feed oficial. Leituras defasadas acima de 24 horas não são exibidas.</td>
+                </tr>
+              </tbody>
           </table>
         </div>
 
@@ -702,7 +685,7 @@
         <h3 class="subsection-title">8. Aviso legal e controle de revisões</h3>
         <div class="card method-detail-card">
           <p>
-            O uso das leituras deste painel segue integralmente os avisos regulatórios das <strong>Resoluções CVM nº 19/2021 e nº 20/2021</strong> e as diretrizes de privacidade da <strong>LGPD (Lei nº 13.709/2018)</strong> detalhados na <a href="#legal">seção legal abaixo</a>.
+            O uso das leituras deste painel segue integralmente os <a href="#legal">avisos legais e de privacidade</a> detalhados na seção legal abaixo.
           </p>
           <p>
             <strong>Última revisão metodológica: 11/12/2026.</strong> Compromisso de transparência: qualquer alteração material nas regras de cálculo, fontes, horizonte de validação ou ponderação será datada publicamente antes de entrar em produção.
@@ -765,17 +748,17 @@
               <span class="plan-tag">Pré-reserva · Piloto 2027</span>
               <h3>Essencial (Mensal)</h3>
               <p class="plan-price">
-                <span class="price-ref">R$ 50</span><span class="price-unit">/mês (referência piloto)</span>
+                <span class="price-ref">R$ 50</span><span class="price-unit">/mês</span>
               </p>
               <p class="plan-sub">Leitura de estado por moeda (Posicionado ou Caixa) · Pagamento futuro via Pix ou cartão</p>
             </div>
             <ul class="plan-features">
               <li class="feat-yes"><strong>Incluído:</strong> Leitura diária de regime por moeda (Posicionado ou Caixa)</li>
               <li class="feat-yes"><strong>Incluído:</strong> Painéis OOS auditáveis com hash SHA-256</li>
-              <li class="feat-no"><strong>Não incluído:</strong> Nível de gatilho de entrada e saída de cada modelo</li>
+              <li class="feat-no"><strong>Não incluído:</strong> Detalhe por modelo da Matriz OOS</li>
               <li class="feat-no"><strong>Não incluído:</strong> Leitura dupla /USD e /BTC por altcoin</li>
             </ul>
-            <a class="btn btn-secondary btn-block" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-secondary btn-block" href="https://tally.so/r/OQzxqR?plano=essencial" target="_blank" rel="noopener noreferrer">
               Entrar na lista de espera (Essencial)
             </a>
           </article>
@@ -785,17 +768,17 @@
               <span class="plan-tag plan-tag-featured">Plano completo · Pré-reserva 2027</span>
               <h3>Pro (Avançado)</h3>
               <p class="plan-price">
-                <span class="price-ref">Plano superior</span><span class="price-unit">valor do piloto a definir</span>
+                <span class="price-ref">R$ 65</span><span class="price-unit">/mês</span>
               </p>
-              <p class="plan-sub">Estado e nível de gatilho de cada modelo · Pagamento futuro via Pix ou cartão</p>
+              <p class="plan-sub">Detalhe por modelo da Matriz OOS auditada · Pagamento futuro via Pix ou cartão</p>
             </div>
             <ul class="plan-features">
               <li class="feat-yes"><strong>Incluído:</strong> Tudo do plano Essencial</li>
-              <li class="feat-yes"><strong>Incluído:</strong> Estado e nível de gatilho de entrada e saída de cada modelo (leitura estatística do modelo, sem ordem operacional)</li>
-              <li class="feat-yes"><strong>Incluído:</strong> Leitura dupla /USD e /BTC por altcoin (em desenvolvimento para o piloto)</li>
+              <li class="feat-yes"><strong>Incluído:</strong> Detalhe por modelo da Matriz OOS: ID público neutro, classe macro e métricas fora da amostra de cada modelo. Níveis de modelos em sombra só são exibidos após os portões de validação, como informação estatística do modelo, nunca como ordem operacional</li>
+              <li class="feat-yes"><strong>Em desenvolvimento, sem data prometida:</strong> Leitura dupla /USD e /BTC completa por altcoin</li>
               <li class="feat-yes"><strong>Em desenvolvimento:</strong> Alertas automáticos de mudança de regime e relatórios periódicos</li>
             </ul>
-            <a class="btn btn-primary btn-block" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-primary btn-block" href="https://tally.so/r/OQzxqR?plano=pro" target="_blank" rel="noopener noreferrer">
               Entrar na lista de espera (Pro)
             </a>
           </article>
@@ -808,7 +791,7 @@
               <tr>
                 <th>Recurso</th>
                 <th>Essencial (R$ 50/mês)</th>
-                <th>Pro (Avançado)</th>
+                <th>Pro (R$ 65/mês)</th>
               </tr>
             </thead>
             <tbody>
@@ -823,7 +806,7 @@
                 <td data-label="Pro"><span class="cmp-yes">✓ Incluído</span></td>
               </tr>
               <tr>
-                <td data-label="Recurso" class="asset-cell">Estado e nível de gatilho de entrada e saída de cada modelo (estatístico)</td>
+                <td data-label="Recurso" class="asset-cell">Detalhe por modelo da Matriz OOS (ID público neutro, classe macro e métricas)</td>
                 <td data-label="Essencial"><span class="cmp-no">× Não incluído</span></td>
                 <td data-label="Pro"><span class="cmp-yes">✓ Incluído</span></td>
               </tr>
@@ -847,7 +830,7 @@
         </div>
 
         <p class="plans-footnote">
-          Ao entrar na lista de espera, você não assume compromisso financeiro. Só coletamos nome e e-mail mediante consentimento explícito (LGPD).
+          Ao entrar na lista de espera, você não assume compromisso financeiro. Só coletamos nome e e-mail mediante consentimento explícito (LGPD). Caixa significa ausência de sinal de compra dos modelos. Não é sinal de venda nem de short. Se a leitura passar de 24 horas sem atualização válida, os números são ocultados até a próxima leitura válida.
         </p>
       </div>
     </section>
@@ -865,7 +848,7 @@
             <summary>Qual a diferença entre o painel público, o plano Essencial e o plano Pro?</summary>
             <p>
               O painel público exibe o observatório estatístico agregado (exposição, esticamento e estado <code>Posicionado</code> ou <code>Caixa</code> dos modelos).
-              O plano Essencial (R$ 50/mês) aponta o estado de regime por moeda (Posicionado ou Caixa), enquanto o plano Pro acrescenta o estado e o nível de gatilho de entrada e saída de cada modelo (informação estatística do comportamento do modelo, nunca ordem operacional), além da leitura dupla <code>/USD</code> e <code>/BTC</code> em desenvolvimento para o piloto.
+              O plano Essencial (R$ 50/mês) aponta o estado de regime por moeda (Posicionado ou Caixa), enquanto o plano Pro (R$ 65/mês) acrescenta o detalhe por modelo da Matriz OOS, com ID público neutro, classe macro e métricas fora da amostra de cada modelo, além da leitura dupla <code>/USD</code> e <code>/BTC</code> em desenvolvimento para o piloto.
             </p>
           </details>
 
@@ -898,7 +881,7 @@
           <details class="card faq-item">
             <summary>Como funciona a pré-reserva e o pagamento no piloto 2027?</summary>
             <p>
-              Não há cobrança nem checkout aberto neste momento. O plano Essencial tem referência de R$ 50/mês e o plano Pro terá valor superior definido na abertura do piloto 2027.
+              Não há cobrança nem checkout aberto neste momento. O plano Essencial custa R$ 50/mês e o plano Pro custa R$ 65/mês.
               Quando abrir, o pagamento será por Pix ou cartão de crédito (não aceitamos pagamento em cripto).
             </p>
           </details>
@@ -913,24 +896,30 @@
       </div>
     </section>
 
-    <!-- SEÇÃO 8: AVISOS LEGAIS CVM 19/20 & LGPD -->
+    <!-- SEÇÃO 8: AVISOS LEGAIS E PRIVACIDADE -->
     <section id="legal" class="section">
       <div class="container">
-        <h2>Conformidade Regulatória (CVM) e Privacidade (LGPD)</h2>
+        <h2>Avisos legais e privacidade</h2>
         <div class="card legal-card">
           <p>
-            <strong>Aviso Metodológico e de Não-Recomendação (Resoluções CVM nº 19/2021 e nº 20/2021):</strong>
-            O CapibaQuant é um observatório estatístico de caráter exclusivamente informativo e educacional.
-            Nenhuma informação publicada neste painel público constitui oferta, solicitação, consultoria de valores mobiliários,
-            gestão de recursos ou recomendação individualizada de compra, venda ou manutenção de criptoativos.
-            Rentabilidade passada e simulações históricas não garantem resultados futuros.
+            <strong>Natureza do serviço.</strong>
+            O CapibaQuant é um observatório estatístico de caráter exclusivamente informativo e educacional. Ele publica leituras de estado de modelos quantitativos sobre criptoativos, com metodologia, amostra, período e custo declarados. Nenhuma leitura, estado, nível de referência, placar ou texto deste site constitui oferta, solicitação, consultoria de valores mobiliários, análise de valores mobiliários, gestão de recursos ou recomendação individualizada de compra, venda ou manutenção de qualquer ativo. A decisão de investir, e o risco dela, são exclusivamente de quem lê.
           </p>
           <p>
-            <strong>Privacidade e Proteção de Dados (LGPD, Lei nº 13.709/2018):</strong>
-            Este site estático não utiliza cookies de rastreamento ou publicidade de terceiros. Os dados informados
-            na lista de espera externa (nome e e-mail) são usados exclusivamente para comunicações sobre o lançamento
-            do piloto CapibaQuant, mediante consentimento do titular, que pode solicitar exclusão a qualquer momento pelo
-            canal de contato do controlador (Guilherme Porto Capibaribe: <code>capibatrader@gmail.com</code>).
+            <strong>Somente compra.</strong>
+            O CapibaQuant mapeia apenas condições estatísticas favoráveis à compra. Estado Caixa significa apenas ausência dessa condição no modelo. Ausência de sinal de compra não é sinal de venda e não é sinal de short. Short não é mapeado.
+          </p>
+          <p>
+            <strong>Passado e simulação.</strong>
+            Rentabilidade passada, taxa de acerto histórica e simulações de backtest não garantem resultados futuros. Toda taxa publicada aparece com amostra, período e custo, e os erros são registrados com o mesmo destaque dos acertos.
+          </p>
+          <p>
+            <strong>Dado vencido.</strong>
+            Leitura com mais de 24 horas é ocultada e o painel mostra indisponibilidade neutra, sem números.
+          </p>
+          <p>
+            <strong>Privacidade.</strong>
+            Este site não usa cookies de rastreamento nem publicidade de terceiros. A lista de espera fica em formulário externo, fora deste site. Nome e e-mail informados nesse formulário são usados somente para comunicações sobre o lançamento do CapibaQuant, com base no consentimento dado no ato do cadastro. Os dados são guardados até o lançamento ou até a revogação do consentimento, o que ocorrer primeiro, e depois são descartados ou anonimizados. O titular pode pedir acesso, correção, exclusão ou revogação do consentimento a qualquer momento pelo canal do controlador, em <code>capibatrader@gmail.com</code>.
           </p>
         </div>
       </div>
