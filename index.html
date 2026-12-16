@@ -7,6 +7,8 @@
   <meta name="description" content="Observatório quantitativo diário para criptoativos em 1D UTC. Exposição tática, esticamento, leitura por ativo /USD e /BTC, placar histórico e auditoria SHA-256.">
   <link rel="stylesheet" href="/styles.css">
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icon-192.png">
   <meta name="theme-color" content="#0f172a">
 </head>
 <body>
@@ -93,7 +95,7 @@
           </div>
 
           <div class="card kpi-tile">
-            <span class="kpi-label">Modelos no Feed</span>
+            <span class="kpi-label">Posição no Mercado</span>
             <strong id="kpi-models-pos" class="kpi-value">--</strong>
             <span id="kpi-models-cash" class="kpi-note">Aguardando contagem</span>
           </div>
@@ -135,7 +137,7 @@
             </div>
 
             <p class="matrix-footnote">
-              Regra dos 3 estados (informação estatística, nunca ordem operacional): <strong>Altcoin</strong> quando /USD e /BTC concordam em leitura positiva; <strong>Somente BTC</strong> quando BTC/USD está positivo e /BTC está em caixa ou sem modelo /BTC validado; <strong>Caixa</strong> nos demais casos.
+              Confluência (informação estatística, nunca ordem operacional): <strong>Confluência</strong> em verde quando /USD e /BTC concordam em leitura positiva; <strong>Confluência BTC</strong> em verde quando BTC/USD está positivo e /BTC está em caixa ou sem modelo /BTC validado; <strong>Sem confluência</strong> em cinza nos demais casos. Maioria em um par só não é confluência.
             </p>
           </section>
 
@@ -190,7 +192,7 @@
         </div>
 
         <p class="inline-disclaimer">
-          Uso exclusivamente informativo e estatístico (Resoluções CVM nº 19/2021 e nº 20/2021). Dados com mais de 24 horas são ocultados automaticamente.
+          Uso exclusivamente informativo e estatístico. Dados com mais de 24 horas são ocultados automaticamente.
         </p>
       </div>
     </section>
@@ -201,8 +203,9 @@
         <div id="placar-previsoes" class="card scorecard-section-card hidden" aria-live="polite">
           <div class="panel-head">
             <div>
-              <h2>Placar do Registro de Previsões</h2>
+              <h2>Glossário rápido</h2><p><strong>Sharpe OOS:</strong> retorno ajustado ao risco fora da amostra de treino. Maior é melhor, acima de 0,50 é o piso de entrada de modelo novo. <strong>MaxDD OOS:</strong> maior queda acumulada fora da amostra, do topo ao fundo. Menor é melhor, abaixo de 30% é o teto de entrada. <strong>OOS:</strong> fora da amostra, período que o modelo não viu no treino.</p><h2>Placar Auditado de Histórico (Somente BTC, horizonte 7d, fechamento 1D UTC)</h2>
               <p class="panel-sub">Auditoria independente das chamadas direcionais liquidadas com base em retorno líquido.</p>
+              <p class="scorecard-method-meta">Nota metodológica: placar somente de BTC, horizonte de 7 dias, fechamento 1D UTC, somente compra 1x spot, custo simulado de 0,125% por lado. As chamadas diárias usam janelas de 7 dias que se sobrepõem; a expectativa por chamada não se soma nem se compõe em retorno de carteira, e a amostra efetiva independente é menor que o total de chamadas liquidadas.</p>
             </div>
             <span id="scorecard-verified-stamp" class="verified-stamp">Verificado em: aguardando</span>
           </div>
@@ -286,7 +289,7 @@
         </div>
 
         <div id="scorecard-unavailable-box" class="card">
-          <h2>Placar do Registro de Previsões</h2>
+          <h2>Placar Auditado de Histórico (Somente BTC, horizonte 7d, fechamento 1D UTC)</h2>
           <p class="panel-sub">O placar detalhado aparece automaticamente quando o feed ao vivo publica um registro ativo e liquidado dentro da janela de 24 horas.</p>
         </div>
 
@@ -311,25 +314,7 @@
               </thead>
               <tbody id="history-table-body">
                 <tr>
-                  <td data-label="Data (UTC)" class="mono asset-cell">2026-12-08</td>
-                  <td data-label="Exposição">0% Favorável</td>
-                  <td data-label="Esticamento" class="num">51 / 100</td>
-                  <td data-label="Modelos OOS">15 modelos (100% caixa)</td>
-                  <td data-label="SHA-256" class="hash-cell"><code>12e97f9f139f79a35fd78e6bc74dc9a8675267a9f230cfcb75480015003681e2</code></td>
-                </tr>
-                <tr>
-                  <td data-label="Data (UTC)" class="mono asset-cell">2026-12-07</td>
-                  <td data-label="Exposição">0% Favorável</td>
-                  <td data-label="Esticamento" class="num">51 / 100</td>
-                  <td data-label="Modelos OOS">15 modelos (100% caixa)</td>
-                  <td data-label="SHA-256" class="hash-cell"><code>7aa62ff66d983fd3248c326ff2c3c00ae3367fd3b2e8e38667536f32cc546ff7</code></td>
-                </tr>
-                <tr>
-                  <td data-label="Data (UTC)" class="mono asset-cell">2026-12-06</td>
-                  <td data-label="Exposição">0% Favorável</td>
-                  <td data-label="Esticamento" class="num">51 / 100</td>
-                  <td data-label="Modelos OOS">15 modelos (100% caixa)</td>
-                  <td data-label="SHA-256" class="hash-cell"><code>7e2041fc42e579538411bb5f8b3714d3d007c645a6fb6e4c19a385f99373f33f</code></td>
+                  <td colspan="5" class="empty-cell">Aguardando leitura válida do feed oficial. Leituras defasadas acima de 24 horas não são exibidas.</td>
                 </tr>
               </tbody>
             </table>
@@ -398,15 +383,44 @@
           </article>
         </div>
 
-        <article class="card legal-card">
-          <h2>Conformidade Regulatória (CVM) e Privacidade (LGPD)</h2>
+        <article class="card">
+          <h2>Glossário</h2>
           <p>
-            <strong>Aviso Metodológico e de Não-Recomendação (Resoluções CVM nº 19/2021 e nº 20/2021):</strong>
-            O CapibaQuant é um observatório estatístico de caráter exclusivamente informativo e educacional. Nenhuma informação publicada neste painel público constitui oferta, solicitação, consultoria de valores mobiliários, gestão de recursos ou recomendação individualizada de compra, venda ou manutenção de criptoativos. Rentabilidade passada e simulações históricas não garantem resultados futuros.
+            <strong>Somente compra:</strong> o CapibaQuant mapeia apenas condições favoráveis à compra. Ausência de sinal de compra não é sinal de venda. Venda a descoberto (short) não é mapeada.
+          </p>
+          <ul class="method-list">
+            <li><strong>Regime:</strong> leitura agregada dos modelos.</li>
+            <li><strong>Índice de Exposição:</strong> percentual de modelos em condição favorável.</li>
+            <li><strong>Esticamento:</strong> distância do preço em relação à média, de 0 a 100.</li>
+            <li><strong>Posicionada:</strong> estratégia em condição de compra no fechamento.</li>
+            <li><strong>Par /USD:</strong> leitura contra dólar, como em ETH/USD.</li>
+            <li><strong>Par /BTC:</strong> leitura contra Bitcoin, como em ETH/BTC.</li>
+            <li><strong>Taxa de acerto:</strong> acertos divididos pelas chamadas liquidadas no período, sempre com amostra e período.</li>
+            <li><strong>SHA-256:</strong> assinatura digital que comprova a integridade da leitura.</li>
+          </ul>
+        </article>
+
+        <article class="card legal-card">
+          <h2>Avisos legais e privacidade</h2>
+          <p>
+            <strong>Natureza do serviço.</strong>
+            O CapibaQuant é um observatório estatístico de caráter exclusivamente informativo e educacional. Ele publica leituras de estado de modelos quantitativos sobre criptoativos, com metodologia, amostra, período e custo declarados. Nenhuma leitura, estado, nível de referência, placar ou texto deste site constitui oferta, solicitação, consultoria de valores mobiliários, análise de valores mobiliários, gestão de recursos ou recomendação individualizada de compra, venda ou manutenção de qualquer ativo. A decisão de investir, e o risco dela, são exclusivamente de quem lê.
           </p>
           <p>
-            <strong>Privacidade e Proteção de Dados (LGPD, Lei nº 13.709/2018):</strong>
-            Este site estático não utiliza cookies de rastreamento ou publicidade de terceiros. Os dados informados na lista de espera externa (nome e e-mail) são usados exclusivamente para comunicações sobre o lançamento do piloto CapibaQuant, mediante consentimento do titular, que pode solicitar exclusão a qualquer momento pelo canal do controlador (Guilherme Porto Capibaribe: <code>capibatrader@gmail.com</code>).
+            <strong>Somente compra.</strong>
+            O CapibaQuant mapeia apenas condições estatísticas favoráveis à compra. Estado Caixa significa apenas ausência dessa condição no modelo. Ausência de sinal de compra não é sinal de venda e não é sinal de short. Short não é mapeado.
+          </p>
+          <p>
+            <strong>Passado e simulação.</strong>
+            Rentabilidade passada, taxa de acerto histórica e simulações de backtest não garantem resultados futuros. Toda taxa publicada aparece com amostra, período e custo, e os erros são registrados com o mesmo destaque dos acertos.
+          </p>
+          <p>
+            <strong>Dado vencido.</strong>
+            Leitura com mais de 24 horas é ocultada e o painel mostra indisponibilidade neutra, sem números.
+          </p>
+          <p>
+            <strong>Privacidade.</strong>
+            Este site não usa cookies de rastreamento nem publicidade de terceiros. A lista de espera fica em formulário externo, fora deste site. Nome e e-mail informados nesse formulário são usados somente para comunicações sobre o lançamento do CapibaQuant, com base no consentimento dado no ato do cadastro. Os dados são guardados até o lançamento ou até a revogação do consentimento, o que ocorrer primeiro, e depois são descartados ou anonimizados. O titular pode pedir acesso, correção, exclusão ou revogação do consentimento a qualquer momento pelo canal do controlador, em <code>capibatrader@gmail.com</code>.
           </p>
         </article>
       </div>
@@ -428,17 +442,17 @@
               <span class="plan-tag">Pré-reserva · Piloto 2027</span>
               <h3>Essencial (Mensal)</h3>
               <p class="plan-price">
-                <span class="price-ref">R$ 50</span><span class="price-unit">/mês (referência piloto)</span>
+                <span class="price-ref">R$ 50</span><span class="price-unit">/mês</span>
               </p>
               <p class="plan-sub">Leitura de estado por moeda (Posicionado ou Caixa) · Pagamento futuro via Pix ou cartão</p>
             </div>
             <ul class="plan-features">
               <li class="feat-yes"><strong>Incluído:</strong> Leitura diária de regime por moeda (Posicionado ou Caixa)</li>
               <li class="feat-yes"><strong>Incluído:</strong> Painéis OOS auditáveis com hash SHA-256</li>
-              <li class="feat-no"><strong>Não incluído:</strong> Nível de gatilho de entrada e saída de cada modelo</li>
+              <li class="feat-no"><strong>Não incluído:</strong> Detalhe por modelo da Matriz OOS</li>
               <li class="feat-no"><strong>Não incluído:</strong> Leitura dupla /USD e /BTC por altcoin</li>
             </ul>
-            <a class="btn btn-secondary btn-block" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-secondary btn-block" href="https://tally.so/r/OQzxqR?plano=essencial" target="_blank" rel="noopener noreferrer">
               Entrar na lista de espera (Essencial)
             </a>
           </article>
@@ -448,28 +462,30 @@
               <span class="plan-tag plan-tag-featured">Plano completo · Pré-reserva 2027</span>
               <h3>Pro (Avançado)</h3>
               <p class="plan-price">
-                <span class="price-ref">Plano superior</span><span class="price-unit">valor do piloto a definir</span>
+                <span class="price-ref">R$ 65</span><span class="price-unit">/mês</span>
               </p>
-              <p class="plan-sub">Estado e nível de gatilho de cada modelo · Pagamento futuro via Pix ou cartão</p>
+              <p class="plan-sub">Detalhe por modelo da Matriz OOS auditada · Pagamento futuro via Pix ou cartão</p>
             </div>
             <ul class="plan-features">
               <li class="feat-yes"><strong>Incluído:</strong> Tudo do plano Essencial</li>
-              <li class="feat-yes"><strong>Incluído:</strong> Estado e nível de gatilho de entrada e saída de cada modelo (informação estatística do modelo, nunca ordem operacional)</li>
+              <li class="feat-yes"><strong>Incluído:</strong> Detalhe por modelo da Matriz OOS: ID público neutro, classe macro e métricas fora da amostra de cada modelo. Níveis de modelos em sombra só são exibidos após os portões de validação, como informação estatística do modelo, nunca como ordem operacional</li>
               <li class="feat-yes"><strong>Em desenvolvimento:</strong> Leitura dupla /USD e /BTC completa por altcoin</li>
               <li class="feat-yes"><strong>Em desenvolvimento:</strong> Alertas automáticos de mudança de regime e relatórios periódicos</li>
             </ul>
-            <a class="btn btn-primary btn-block" href="https://tally.so/r/OQzxqR" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-primary btn-block" href="https://tally.so/r/OQzxqR?plano=pro" target="_blank" rel="noopener noreferrer">
               Entrar na lista de espera (Pro)
             </a>
           </article>
         </div>
+
+        <p class="plans-footnote">Caixa significa ausência de sinal de compra dos modelos. Não é sinal de venda nem de short. Se a leitura passar de 24 horas sem atualização válida, os números são ocultados até a próxima leitura válida. Uso exclusivamente informativo e estatístico, sem recomendação individualizada.</p>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p>CapibaQuant · Uso exclusivamente informativo e estatístico (CVM 19 e 20).</p>
+      <p>CapibaQuant · Uso exclusivamente informativo e estatístico.</p>
       <p class="footer-note"><a class="footer-link" href="/apresentacao/">Apresentação e captação</a> · Sem cookies de rastreamento · Feed estático verificável por SHA-256</p>
     </div>
   </footer>

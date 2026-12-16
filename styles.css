@@ -825,3 +825,8 @@ h3 {
   .kpi-strip { grid-template-columns: 1fr; }
   .scorecard-meta-grid { grid-template-columns: 1fr; }
 }
+
+/* Colunas legíveis sem corte */
+table { min-width: 640px; }
+.asset-cell { white-space: nowrap; }
+.num { white-space: nowrap; }

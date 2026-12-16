@@ -136,6 +136,16 @@
     return num < 10 ? '0' + num : String(num);
   }
 
+  function neutralPublicId(item, idx) {
+    var rawId = item && item.id ? String(item.id) : '';
+    if (/^CQ-[A-Z0-9]{2,10}-[A-Z0-9]{2,10}-\d{2}$/.test(rawId)) return rawId;
+    var rawAsset = item && item.asset ? String(item.asset).trim().toUpperCase() : '';
+    var parts = rawAsset.split('/');
+    var base = parts[0] || 'OUTRO';
+    var quote = parts.length > 1 ? parts[1] : getStrategyPair(item);
+    return 'CQ-' + base + '-' + quote + '-' + pad2(idx + 1);
+  }
+
   function getStrategyPair(item) {
     var raw = item && (item.pair || item.par) ? String(item.pair || item.par).trim().toUpperCase() : 'USD';
     return raw === 'BTC' ? 'BTC' : 'USD';
@@ -148,7 +158,7 @@
       var assetKey = String(item.asset || 'OUTRO').trim().toUpperCase();
       if (!groupedByAsset[assetKey]) {
         groupedByAsset[assetKey] = { USD: [], BTC: [] };
-        assetOrder.push(assetKey);
+        if (assetKey !== 'HYPE' && assetKey !== 'ZEC') assetOrder.push(assetKey);
       }
       var pair = getStrategyPair(item);
       groupedByAsset[assetKey][pair].push(item);
@@ -157,7 +167,7 @@
 
   function computeThreeState(assetKey, btcUsdPosCount) {
     var group = groupedByAsset[assetKey];
-    if (!group) return { label: 'Caixa', cls: 'state-caixa' };
+    if (!group) return { label: 'Sem confluência', cls: 'state-caixa' };
 
     var usdList = group.USD;
     var btcList = group.BTC;
@@ -165,17 +175,17 @@
     var btcPos = btcList.filter(function (s) { return s.state === 'posicionado'; }).length;
 
     if (assetKey === 'BTC') {
-      if (usdList.length > 0 && usdPos * 2 > usdList.length) return { label: 'Somente BTC (' + usdPos + '/' + usdList.length + ')', cls: 'state-btc-only' };
-      return { label: 'Caixa', cls: 'state-caixa' };
+      if (usdList.length > 0 && usdPos * 2 > usdList.length) return { label: 'Confluência BTC (' + usdPos + '/' + usdList.length + ')', cls: 'state-altcoin' };
+      return { label: 'Sem confluência', cls: 'state-caixa' };
     }
 
     if (usdList.length > 0 && usdPos * 2 > usdList.length && btcList.length > 0 && btcPos * 2 > btcList.length) {
-      return { label: 'Altcoin', cls: 'state-altcoin' };
+      return { label: 'Confluência', cls: 'state-altcoin' };
     }
     if (btcUsdPosCount > 0 && (btcList.length === 0 || btcPos * 2 <= btcList.length)) {
-      return { label: 'Somente BTC', cls: 'state-btc-only' };
+      return { label: 'Confluência BTC', cls: 'state-altcoin' };
     }
-    return { label: 'Caixa', cls: 'state-caixa' };
+    return { label: 'Sem confluência', cls: 'state-caixa' };
   }
 
   function formatPairRatio(list) {
@@ -226,7 +236,7 @@
 
       var tdModel = document.createElement('td');
       tdModel.className = 'asset-cell';
-      tdModel.textContent = item.id ? String(item.id) : ('Modelo ' + selectedAsset + '-' + selectedPair + '-' + pad2(idx + 1));
+      tdModel.textContent = neutralPublicId(item, idx) + ' · Modelo Direcional 1D';
       tr.appendChild(tdModel);
 
       var tdSharpe = document.createElement('td');
@@ -236,7 +246,7 @@
 
       var tdDd = document.createElement('td');
       tdDd.className = 'num';
-      tdDd.textContent = typeof item.max_dd_oos_pct === 'number' ? item.max_dd_oos_pct.toFixed(1) + '%' : '--';
+      tdDd.textContent = (typeof item.max_dd_oos_pct === 'number' && item.max_dd_oos_pct >= 0 && item.max_dd_oos_pct <= 100) ? item.max_dd_oos_pct.toFixed(1) + '%' : 'em revisão';
       tr.appendChild(tdDd);
 
       var tdState = document.createElement('td');
@@ -520,8 +530,8 @@
     elStretchBar.className = 'stretch-bar ' + stretchInfo.cls;
     elStretchNote.textContent = stretchInfo.label;
 
-    if (elModelsPos) elModelsPos.textContent = posModels + ' / ' + totalModels + ' posicionados';
-    if (elModelsCash) elModelsCash.textContent = cashModels + ' / ' + totalModels + ' em caixa';
+    if (elModelsPos) elModelsPos.textContent = (100 - data.exposure_index) + '% em caixa';
+    if (elModelsCash) elModelsCash.textContent = data.exposure_index + '% em BTC. Modelos em estado posicionado: ' + posModels + ' de ' + totalModels + ', sem confluência isso não é posição.';
 
     if (elLensNumeroText) {
       elLensNumeroText.textContent =
@@ -590,6 +600,9 @@
 
     if (elAssetMatrixBody) {
       elAssetMatrixBody.innerHTML = '<tr><td colspan="4" class="empty-cell">Leitura indisponível no momento.</td></tr>';
+    }
+    if (elHistoryBody) {
+      elHistoryBody.innerHTML = '<tr><td colspan="5" class="empty-cell">Histórico indisponível no momento. Nenhuma leitura defasada acima de 24 horas é exibida.</td></tr>';
     }
     groupStrategies([]);
     renderDetailPanel();
@@ -752,10 +765,31 @@
     }
   }
 
+  function hydratePlanLinksWithUtm() {
+    try {
+      var pageParams = new URLSearchParams(window.location.search);
+      var utmKeys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+      var links = document.querySelectorAll('a[href*="tally.so"]');
+      links.forEach(function (link) {
+        var url = new URL(link.href);
+        utmKeys.forEach(function (key) {
+          var value = pageParams.get(key);
+          if (value && !url.searchParams.get(key)) {
+            url.searchParams.set(key, value);
+          }
+        });
+        link.href = url.toString();
+      });
+    } catch (e) {
+      // Sem UTM na URL ou link inválido: mantém os botões como estão
+    }
+  }
+
   setupViewNavigation();
   setupPairTabs();
   setupCopyHash();
   setupDownloadCard();
+  hydratePlanLinksWithUtm();
 
   fetch(FEED_URL, { cache: 'no-store' })
     .then(function (resp) {
