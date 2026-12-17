@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arquivo Público de Leituras Encerradas | CapibaQuant 1D UTC</title>
+  <meta name="description" content="Arquivo estático e auditável de leituras históricas encerradas do CapibaQuant em fechamento 1D UTC, com placar líquido de custos e verificação SHA-256.">
+  <link rel="canonical" href="https://capibaquant.netlify.app/arquivo/">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/apresentacao/landing.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    "name": "Arquivo Público de Leituras Encerradas CapibaQuant (1D UTC)",
+    "description": "Registro histórico estático e auditável de leituras estatísticas encerradas em fechamento diário UTC, sem leitura viva do dia.",
+    "url": "https://capibaquant.netlify.app/arquivo/",
+    "isAccessibleForFree": true
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="/apresentacao/">CapibaQuant</a>
+        <span class="brand-tag">Arquivo Público</span>
+      </div>
+      <nav class="landing-nav" aria-label="Navegação do arquivo">
+        <a href="/apresentacao/">Apresentação</a>
+        <a href="#placar-encerrado">Placar Auditado</a>
+        <a href="#historico-anual">Recorte 2025</a>
+        <a href="#fechamentos-encerrados">Fechamentos Encerrados</a>
+      </nav>
+      <div class="landing-actions">
+        <a class="nav-link-subtle" href="/login/">Área do Assinante</a>
+        <a class="btn btn-primary btn-xs" href="https://tally.so/r/OQzxqR?utm_source=organico_seo&utm_medium=arquivo&utm_campaign=arquivo_leituras" target="_blank" rel="noopener noreferrer">Lista de espera</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <section class="container">
+      <div class="card">
+        <span class="hero-eyebrow">Arquivo Estático Indexável (Sem Leitura Viva do Dia)</span>
+        <h1>Arquivo Público de Leituras Encerradas (1D UTC)</h1>
+        <p>Esta página pública reúne exclusivamente registros históricos já encerrados e auditados do observatório CapibaQuant para consulta aberta e busca orgânica. A leitura operacional diária vigente permanece restrita à <a href="/login/">Área do Assinante</a>.</p>
+      </div>
+    </section>
+
+    <section id="placar-encerrado" class="container">
+      <div class="card">
+        <h2>Placar Auditado Consolidado (16/10/2023 a 21/10/2026)</h2>
+        <p>Base histórica encerrada em fechamento 1D UTC, horizonte de 7 dias, já líquida de 0,25% por operação completa:</p>
+        <table>
+          <thead>
+            <tr><th>Métrica Auditada</th><th>Valor</th><th>Observação Metodológica</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Chamadas direcionais liquidadas</td><td><strong>493</strong></td><td>Período contínuo de 16/10/2023 a 21/10/2026</td></tr>
+            <tr><td>Acertos / Erros</td><td><strong>268 acertos / 225 erros</strong></td><td>Horizonte fixo de 7 dias</td></tr>
+            <tr><td>Taxa de acerto líquida</td><td><strong>54,36%</strong></td><td>Já descontando 0,25% por operação completa</td></tr>
+            <tr><td>Ganho médio / Perda média</td><td><strong>+5,56% / -3,93%</strong></td><td>Assimetria média líquida observada</td></tr>
+            <tr><td>Expectativa líquida por chamada</td><td><strong>+1,23%</strong></td><td>Ressalva: janelas de 7 dias se sobrepõem; amostra independente efetiva menor que 493</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="historico-anual" class="container">
+      <div class="card">
+        <h2>Transparência em Ano Negativo: Recorte Auditado de 2025</h2>
+        <p>No registro encerrado de 2025 (365 dias auditados), o modelo registrou <strong>212 dias neutros</strong> e <strong>153 chamadas direcionais liquidadas</strong>: <strong>73 acertos (47,7%)</strong>, <strong>80 erros</strong>, ganho médio de <strong>+3,17%</strong>, perda média de <strong>-3,67%</strong> e expectativa média líquida negativa de <strong>-0,41%</strong> por chamada (janelas sobrepostas, amostra independente efetiva menor que 153).</p>
+      </div>
+    </section>
+
+    <section id="fechamentos-encerrados" class="container">
+      <div class="card">
+        <h2>Exemplos de Fechamentos Históricos Encerrados (Auditoria SHA-256)</h2>
+        <table>
+          <thead>
+            <tr><th>Data UTC</th><th>Posição Agregada</th><th>Esticamento 1D</th><th>Status</th><th>Referência</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>2026-12-10</td><td>100% Caixa / 0% BTC</td><td>16/100</td><td>NEUTRO</td><td>Registro encerrado auditado</td></tr>
+            <tr><td>2026-12-13</td><td>100% Caixa / 0% BTC</td><td>31/100</td><td>NEUTRO</td><td>Registro encerrado auditado</td></tr>
+            <tr><td>2026-12-14</td><td>100% Caixa / 0% BTC</td><td>21/100</td><td>NEUTRO</td><td>Registro encerrado auditado</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:16px;">
+          <a class="btn btn-primary" href="https://tally.so/r/OQzxqR?utm_source=organico_seo&utm_medium=arquivo&utm_campaign=arquivo_leituras" target="_blank" rel="noopener noreferrer">
+            Entrar na lista de espera e baixar o Relatório PDF de 1 Página
+          </a>
+        </p>
+      </div>
+    </section>
+
+    <section class="container">
+      <article class="card legal-card">
+        <h2>Conformidade Regulatória (CVM) e Privacidade (LGPD)</h2>
+        <p><strong>Aviso Legal (Resoluções CVM nº 19/2021 e nº 20/2021):</strong> Conteúdo exclusivamente informativo e estatístico. Não constitui oferta, consultoria de valores mobiliários ou recomendação individualizada de compra ou venda de criptoativos. Resultados históricos não garantem desempenho futuro.</p>
+        <p><strong>Privacidade (LGPD, Lei nº 13.709/2018):</strong> Este site estático não utiliza cookies de rastreamento. Solicitações de exclusão de dados podem ser encaminhadas pelo canal oficial de privacidade do CapibaQuant (<code>capibatrader@gmail.com</code>).</p>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>CapibaQuant. Uso exclusivamente informativo e estatístico.</p>
+      <p class="footer-note"><a class="footer-link" href="/apresentacao/">Apresentação</a> · <a class="footer-link" href="/login/">Área do Assinante</a> · Sem cookies de rastreamento</p>
+    </div>
+  </footer>
+</body>
+</html>
