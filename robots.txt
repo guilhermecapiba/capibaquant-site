@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /apresentacao/
+Allow: /arquivo/
+Disallow: /login/
+Disallow: /api/
+
+Sitemap: https://capibaquant.netlify.app/sitemap.xml
