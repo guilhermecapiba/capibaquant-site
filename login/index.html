@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CapibaQuant | Acesso do Assinante</title>
+  <meta name="description" content="Área de acesso do assinante CapibaQuant com login, sessão persistente e recuperação de senha.">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/apresentacao/landing.css">
+  <style>
+    .auth-shell { max-width: 460px; margin: 56px auto; padding: 0 16px; }
+    .auth-card { padding: 32px 28px; border-radius: 16px; }
+    .auth-title { margin: 0 0 8px; font-size: 1.5rem; }
+    .auth-sub { margin: 0 0 24px; opacity: 0.8; font-size: 0.95rem; line-height: 1.45; }
+    .auth-field { margin-bottom: 16px; }
+    .auth-field label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .auth-field input {
+      width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.16); background: rgba(11,15,22,0.85); color: #f4f7fc;
+      font-size: 0.98rem;
+    }
+    .auth-field input:focus { outline: 2px solid #f97316; border-color: #f97316; }
+    .auth-msg { padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; margin-bottom: 16px; display: none; }
+    .auth-msg.is-error { display: block; background: rgba(239,68,68,0.14); border: 1px solid #ef4444; color: #fecaca; }
+    .auth-msg.is-ok { display: block; background: rgba(34,197,94,0.14); border: 1px solid #22c55e; color: #bbf7d0; }
+    .auth-msg.is-warn { display: block; background: rgba(245,158,11,0.14); border: 1px solid #f59e0b; color: #fde68a; }
+    .auth-links { margin-top: 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 0.88rem; }
+    .auth-link-btn { background: none; border: none; color: #f97316; cursor: pointer; padding: 0; font-size: inherit; text-decoration: underline; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <a class="brand" href="/apresentacao/">CapibaQuant</a>
+        <span class="brand-tag">Área do Assinante</span>
+      </div>
+      <div class="landing-actions">
+        <a class="nav-link-subtle" href="/apresentacao/">Voltar à Apresentação</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <section class="card auth-card" aria-labelledby="auth-heading">
+      <div id="auth-banner" class="auth-msg" role="alert"></div>
+
+      <!-- Modo 1: Login -->
+      <div id="panel-login">
+        <h1 id="auth-heading" class="auth-title">Entrar no Terminal 1D UTC</h1>
+        <p class="auth-sub">Acesso restrito a assinantes com conta ativa. Sua sessão permanece salva neste navegador até você sair.</p>
+        <form id="form-login" novalidate>
+          <div class="auth-field">
+            <label for="login-email">E-mail</label>
+            <input id="login-email" type="email" autocomplete="email" required placeholder="seu@email.com">
+          </div>
+          <div class="auth-field">
+            <label for="login-password">Senha</label>
+            <input id="login-password" type="password" autocomplete="current-password" required placeholder="Sua senha">
+          </div>
+          <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">Entrar</button>
+        </form>
+        <div class="auth-links">
+          <button type="button" id="link-to-recover" class="auth-link-btn">Primeiro acesso ou esqueci minha senha</button>
+          <a href="/apresentacao/#planos">Lista de espera</a>
+        </div>
+      </div>
+
+      <!-- Modo 2: Solicitar recuperacao / definicao de senha -->
+      <div id="panel-recover" class="hidden">
+        <h1 class="auth-title">Definir ou recuperar senha</h1>
+        <p class="auth-sub">Informe o e-mail da sua conta. Enviaremos um link seguro para você criar ou redefinir sua senha diretamente.</p>
+        <form id="form-recover" novalidate>
+          <div class="auth-field">
+            <label for="recover-email">E-mail cadastrado</label>
+            <input id="recover-email" type="email" autocomplete="email" required placeholder="seu@email.com">
+          </div>
+          <button type="submit" id="btn-recover-submit" class="btn btn-primary btn-block">Enviar link de definição de senha</button>
+        </form>
+        <div class="auth-links">
+          <button type="button" id="link-to-login" class="auth-link-btn">Voltar ao login</button>
+        </div>
+      </div>
+
+      <!-- Modo 3: Definir nova senha (apos clicar no link do e-mail) -->
+      <div id="panel-reset" class="hidden">
+        <h1 class="auth-title">Criar nova senha</h1>
+        <p class="auth-sub">Defina uma senha forte (mínimo de 8 caracteres) para concluir a ativação da sua conta.</p>
+        <form id="form-reset" novalidate>
+          <div class="auth-field">
+            <label for="reset-password">Nova senha</label>
+            <input id="reset-password" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres">
+          </div>
+          <div class="auth-field">
+            <label for="reset-password-confirm">Confirmar nova senha</label>
+            <input id="reset-password-confirm" type="password" autocomplete="new-password" minlength="8" required placeholder="Repita a nova senha">
+          </div>
+          <button type="submit" id="btn-reset-submit" class="btn btn-primary btn-block">Salvar senha e entrar</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/auth.js" defer></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      var banner = document.getElementById('auth-banner');
+      var panelLogin = document.getElementById('panel-login');
+      var panelRecover = document.getElementById('panel-recover');
+      var panelReset = document.getElementById('panel-reset');
+
+      function showBanner(kind, text) {
+        banner.className = 'auth-msg ' + kind;
+        banner.textContent = text;
+      }
+      function clearBanner() {
+        banner.className = 'auth-msg';
+        banner.textContent = '';
+      }
+      function showPanel(which) {
+        panelLogin.classList.add('hidden');
+        panelRecover.classList.add('hidden');
+        panelReset.classList.add('hidden');
+        which.classList.remove('hidden');
+      }
+
+      var params = new URLSearchParams(window.location.search || '');
+      var motivo = params.get('motivo');
+      if (motivo === 'suspenso') {
+        showBanner('is-warn', 'Sua conta está suspensa no momento. Entre em contato pelo canal oficial para regularizar o acesso.');
+      } else if (motivo === 'sessao_expirada') {
+        showBanner('is-warn', 'Sua sessão expirou. Faça login novamente para acessar o terminal.');
+      }
+
+      // Detect Supabase recovery hash (#access_token=...&type=recovery)
+      var hashParams = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      var recoveryToken = hashParams.get('access_token');
+      var recoveryType = hashParams.get('type');
+      if (recoveryToken && (recoveryType === 'recovery' || recoveryType === 'invite' || recoveryType === 'magiclink')) {
+        showPanel(panelReset);
+        showBanner('is-ok', 'Link validado. Defina sua nova senha abaixo.');
+      } else {
+        // If already logged in and active, go straight to terminal
+        window.CapibaAuth.checkExistingActiveSession().then(function (active) {
+          if (active) window.location.replace('/');
+        });
+      }
+
+      document.getElementById('link-to-recover').addEventListener('click', function () {
+        clearBanner();
+        showPanel(panelRecover);
+      });
+      document.getElementById('link-to-login').addEventListener('click', function () {
+        clearBanner();
+        showPanel(panelLogin);
+      });
+
+      document.getElementById('form-login').addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearBanner();
+        var email = document.getElementById('login-email').value.trim();
+        var password = document.getElementById('login-password').value;
+        var btn = document.getElementById('btn-login-submit');
+        if (!email || !password) {
+          showBanner('is-error', 'Informe e-mail e senha.');
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Validando...';
+        window.CapibaAuth.signIn(email, password)
+          .then(function () {
+            window.location.replace('/');
+          })
+          .catch(function (err) {
+            showBanner('is-error', err.message || 'Não foi possível entrar. Verifique suas credenciais.');
+            btn.disabled = false;
+            btn.textContent = 'Entrar';
+          });
+      });
+
+      document.getElementById('form-recover').addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearBanner();
+        var email = document.getElementById('recover-email').value.trim();
+        var btn = document.getElementById('btn-recover-submit');
+        if (!email) {
+          showBanner('is-error', 'Informe seu e-mail cadastrado.');
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Enviando...';
+        window.CapibaAuth.requestPasswordReset(email)
+          .then(function () {
+            showBanner('is-ok', 'Se o e-mail estiver cadastrado, o link de definição de senha foi enviado. Confira sua caixa de entrada e spam.');
+            btn.disabled = false;
+            btn.textContent = 'Enviar link de definição de senha';
+          })
+          .catch(function (err) {
+            showBanner('is-error', err.message || 'Erro ao solicitar recuperação de senha.');
+            btn.disabled = false;
+            btn.textContent = 'Enviar link de definição de senha';
+          });
+      });
+
+      document.getElementById('form-reset').addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearBanner();
+        var p1 = document.getElementById('reset-password').value;
+        var p2 = document.getElementById('reset-password-confirm').value;
+        var btn = document.getElementById('btn-reset-submit');
+        if (p1.length < 8) {
+          showBanner('is-error', 'A senha deve ter no mínimo 8 caracteres.');
+          return;
+        }
+        if (p1 !== p2) {
+          showBanner('is-error', 'As senhas informadas não coincidem.');
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Salvando...';
+        window.CapibaAuth.updatePasswordWithRecoveryToken(recoveryToken, p1)
+          .then(function () {
+            showBanner('is-ok', 'Senha definida com sucesso. Redirecionando para o login...');
+            window.history.replaceState(null, '', '/login/');
+            setTimeout(function () { window.location.replace('/login/'); }, 1200);
+          })
+          .catch(function (err) {
+            showBanner('is-error', err.message || 'Link expirado ou inválido. Solicite um novo link.');
+            btn.disabled = false;
+            btn.textContent = 'Salvar senha e entrar';
+          });
+      });
+    });
+  </script>
+</body>
+</html>
