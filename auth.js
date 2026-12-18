@@ -133,13 +133,13 @@
   function requestPasswordReset(email) {
     return loadConfig().then(function (cfg) {
       var redirectTo = window.location.origin + '/login/';
-      return fetch(cfg.supabaseUrl + '/auth/v1/recover', {
+      return fetch(cfg.supabaseUrl + '/auth/v1/recover?redirect_to=' + encodeURIComponent(redirectTo), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'apikey': cfg.supabaseAnonKey
         },
-        body: JSON.stringify({ email: email, redirect_to: redirectTo })
+        body: JSON.stringify({ email: email })
       });
     }).then(function (r) {
       if (!r.ok) {
